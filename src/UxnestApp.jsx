@@ -2454,6 +2454,9 @@ function EvidenceCrop({ screenshot, cx, cy, radius, alt }) {
         ctx.imageSmoothingEnabled = true;
         ctx.imageSmoothingQuality = "high";
         ctx.drawImage(image, sx, sy, cropW, cropH, 0, 0, outW, outH);
+        const px = Math.max(12, Math.min(outW - 12, (centerX - sx) * outW / cropW));
+        const py = Math.max(12, Math.min(outH - 12, (centerY - sy) * outH / cropH));
+        ctx.beginPath(); ctx.arc(px, py, 10, 0, Math.PI * 2); ctx.fillStyle = "#FFFFFF"; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = "#176B5B"; ctx.stroke();
         const result = canvas.toDataURL("image/jpeg", 0.92);
         if (!cancelled) setCrop(result);
       } catch {
@@ -2466,7 +2469,7 @@ function EvidenceCrop({ screenshot, cx, cy, radius, alt }) {
   }, [screenshot, cx, cy, radius]);
 
   return (
-    <div style={{ display: "grid", gridTemplateRows: "minmax(0, 4fr) minmax(0, 1fr)", height: "100%", width: "100%", minHeight: 0, background: "#EDF5F0" }}>
+    <div style={{ display: "grid", gridTemplateRows: "minmax(0, 3fr) minmax(0, 2fr)", height: "100%", width: "100%", minHeight: 0, background: "#EDF5F0" }}>
       <div style={{ position: "relative", minHeight: 0, overflow: "hidden", background: "#F8FCF9", display: "flex", alignItems: "center", justifyContent: "center" }}>
         <img src={crop || screenshot} alt={alt} style={{ width: "100%", height: "100%", objectFit: "contain", display: "block" }} />
         <span style={{ position: "absolute", bottom: "2mm", left: "3mm", borderRadius: "2mm", padding: "1.3mm 2.5mm", color: "#FFFFFF", background: "rgba(8,57,42,.9)", fontFamily: "'IBM Plex Mono',monospace", fontSize: "7.5pt" }}>
@@ -2527,7 +2530,7 @@ function EvidenceFocusSlide({ screenshot, item, index, n, total, sourceLabel, is
       </div>
 
       <p style={{ position: "absolute", left: "16mm", right: "16mm", bottom: "15mm", fontFamily: "'IBM Plex Mono',monospace", fontSize: "6.7pt", color: T.muted, lineHeight: 1.3, margin: 0, maxHeight: "7mm", overflow: "hidden", overflowWrap: "break-word" }}>
-        AI-suggested crop; exact coordinates have not been manually verified. Review the live page before acting. Full finding text appears in the earlier section. Severity: {severity}.
+        AI-suggested crop and target marker; coordinates have not been manually verified. Review the live page before acting. Full finding text appears in the earlier section. Severity: {severity}.
       </p>
       <SlideFooter n={n} total={total} sourceLabel={sourceLabel} theme={T} />
     </div>
@@ -2537,7 +2540,7 @@ function EvidenceFocusSlide({ screenshot, item, index, n, total, sourceLabel, is
 function DeckSlides({ report, source, auditedPages = [], auditScreenshot = null, auditScreenshots = [], visualEvidence = [], theme = REPORT_THEME_FALLBACK }) {
   if (!report) return null;
   // A stable light report palette avoids mixing dark adaptive text with fixed white cards.
-  const T = { ...REPORT_THEME_FALLBACK, mode: "uxnest-report", background: "#F8FAF9", text: "#18211F", textDim: "#344740", muted: "#52605C", primary: "#176B5B", accent: "#176B5B", descriptor: "UXNEST SYSTEM" };
+  const T = { ...REPORT_THEME_FALLBACK, mode: "uxnest-report", background: "#F8FAF9", surface: "#FFFFFF", soft: "#EAF5EF", border: "#CFE1D7", text: "#18211F", textDim: "#344740", muted: "#52605C", primary: "#176B5B", accent: "#176B5B", descriptor: "UXNEST SYSTEM" };
   const { summary, usability, visual, accessibility, seo = { intro: "", issues: [] }, trust, conversion, cognitive, aiRecommendations, top10, quickWins, strategic, scorecard } = report;
   const sourceLabel = (() => {
     if (!source || source.mode !== "url" || !source.url) return "SCREEN REVIEW";
