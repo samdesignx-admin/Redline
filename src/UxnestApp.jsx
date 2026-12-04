@@ -3492,6 +3492,9 @@ export default function UxnestApp() {
           setUser({ email: account.email, name: account.name, plan: account.plan, id: account.id, paidAudits: account.paidAudits || 0 });
           setAuditsUsed(account.auditsUsed || 0);
           setPaidAudits(account.paidAudits || 0);
+          const q = await api.quota();
+          if (Number.isFinite(q.used)) setAuditsUsed(q.used);
+          if (Number.isFinite(q.paid)) setPaidAudits(q.paid);
         } else {
           setToken("");
         }
@@ -4257,14 +4260,23 @@ Use BLOCKED if the screenshot is an Access Denied, permission denied, WAF, bot-d
     if (which) performRun(which);
   };
 
-  const onRunFiles = () => {
+  const refreshQuota = async () => {
+    try {
+      const q = await api.quota();
+      if (!Number.isFinite(q.used) || !Number.isFinite(q.paid)) throw new Error("Invalid allowance");
+      setAuditsUsed(q.used); setPaidAudits(q.paid);
+      if (q.used >= AUDIT_QUOTA && q.paid <= 0) { setError(QUOTA_MESSAGE); return false; }
+      return true;
+    } catch { setError("Unable to verify your audit allowance. Please try again."); return false; }
+  };
+  const onRunFiles = async () => {
     setError(null);
     if (!images.length) return;
     if (!user) { requireLogin("runAudit"); return; }
-    if (auditsUsed >= AUDIT_QUOTA && paidAudits <= 0) { setError(QUOTA_MESSAGE); return; }
+    if (!(await refreshQuota())) return;
     startRun("files");
   };
-  const onRunUrl = () => {
+  const onRunUrl = async () => {
     setError(null);
     let v = urlInput.trim();
     if (!v) return;
@@ -4281,7 +4293,7 @@ Use BLOCKED if the screenshot is an Access Denied, permission denied, WAF, bot-d
     }
     if (v !== urlInput.trim()) setUrlInput(v);
     if (!user) { requireLogin("runAudit"); return; }
-    if (auditsUsed >= AUDIT_QUOTA && paidAudits <= 0) { setError(QUOTA_MESSAGE); return; }
+    if (!(await refreshQuota())) return;
     startRun("url");
   };
 
@@ -4963,7 +4975,7 @@ Use BLOCKED if the screenshot is an Access Denied, permission denied, WAF, bot-d
 
                 {user && (
                   <details className="audit-credit-widget" aria-label="Monthly audit allowance">
-<summary className="audit-credit-widget__top"><span className="audit-credit-widget__identity"><span className="audit-credit-widget__icon"><FileText size={18} /></span><span><span className="audit-credit-widget__eyebrow">FREE BETA</span><span className="audit-credit-widget__balance">{Math.max(0, AUDIT_QUOTA - auditsUsed)} of 3 free audits remaining this month</span></span></span><ChevronDown size={16} /></summary>
+<summary className="audit-credit-widget__top"><span className="audit-credit-widget__identity"><span className="audit-credit-widget__icon"><FileText size={18} /></span><span><span className="audit-credit-widget__eyebrow">FREE BETA</span><span className="audit-credit-widget__balance">{Math.max(0, AUDIT_QUOTA - auditsUsed)} of 3 free audits remaining this month{paidAudits > 0 ? ` · ${paidAudits} extra credits` : ""}</span></span></span><ChevronDown size={16} /></summary>
 <div className="audit-credit-widget__body"><p>Your allowance renews automatically each calendar month (UTC). Failed or cancelled audits do not use credits.</p>{paidAudits > 0 && <p>{paidAudits} additional existing credits available.</p>}</div>
 </details>
                 )}
