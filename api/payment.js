@@ -73,7 +73,8 @@ export default async function handler(req, res) {
   const sess = readSession((req.body || {}).token);
   if (!sess) { res.status(401).json({ error: "Please log in again." }); return; }
   try {
-    if (req.body.action === "checkout") {
+    if (req.body.action === "checkout") { res.status(403).json({error:"Purchases are disabled during the free beta."}); return; }
+    if (req.body.action === "disabled_checkout") {
       const quantity = parseQuantity(req.body.quantity);
       if (!quantity) { res.status(400).json({ error: "Choose between 1 and 20 audits." }); return; }
       const { productId } = creemConfig();
