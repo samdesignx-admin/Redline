@@ -3712,7 +3712,7 @@ export default function UxnestApp() {
           "X-UXNest-Stage": stage,
           "X-UXNest-Request-Id": requestId,
         },
-        body: JSON.stringify(body),
+        body: JSON.stringify({ ...body, token: getToken() }),
       });
     } catch (networkErr) {
       if (attempt >= 1) {
