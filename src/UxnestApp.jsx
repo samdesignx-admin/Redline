@@ -39,9 +39,9 @@ import {
 /* Brand-adaptive report theme                                              */
 /* ----------------------------------------------------------------------- */
 const REPORT_THEME_FALLBACK = {
-  mode: "brand-adaptive", confidence: "fallback", isDark: false,
-  primary: "#176B5B", accent: "#C58A3A", background: "#FCFBF8", surface: "#FFFFFF",
-  text: "#18211F", textDim: "#52605C", muted: "#77827E", border: "#E7E1D8", soft: "#EEF6F3",
+  mode: "uxnest-report", confidence: "fixed", isDark: false,
+  primary: "#176B5B", accent: "#176B5B", background: "#F8FAF9", surface: "#FFFFFF",
+  text: "#18211F", textDim: "#344740", muted: "#52605C", border: "#DCE7E2", soft: "#EEF6F3",
   coverStart: "#12302B", coverEnd: "#24584D", radius: 14, personality: "corporate", titleScale: 1, titleWeight: 800, letterSpacing: "-0.8pt", cardShadow: "0 1.5mm 5mm rgba(0,0,0,.055)", ornament: "grid", density: "structured", descriptor: "UXNEST SYSTEM",
 };
 const clampTheme = (n, min, max) => Math.min(max, Math.max(min, n));
@@ -1711,15 +1711,17 @@ function LoadingScreen({ thumbs, progress, onCancel }) {
     return () => clearInterval(tInterval);
   }, []);
 
-  /* Show a smooth, believable progress signal. The audit reports progress
-     at batch boundaries, so only allow a small amount of time-based motion
-     beyond the last confirmed stage. This prevents the old 18% → 32% jump
-     while a long-running model request is still in flight. */
-  const realFrac = progress.total ? (progress.done || 0) / progress.total : 0;
-  const timeFrac = Math.min(elapsed / 100, 0.92);
-  const frac = Math.min(Math.max(realFrac, Math.min(timeFrac, realFrac + 0.025)), 0.98);
-  const activeIndex = Math.min(Math.floor(frac * AUDIT_STEPS.length), AUDIT_STEPS.length - 1);
-  const pct = Math.round(frac * 100);
+  // Animate the estimated percentage one point at a time, but keep
+  // completed steps tied to confirmed backend batch progress.
+  const realFrac = progress.total ? Math.max(0, Math.min(1, (progress.done || 0) / progress.total)) : 0;
+  const nextBoundary = progress.total ? Math.min(0.98, ((progress.done || 0) + 1) / progress.total - 0.01) : 0.12;
+  const target = Math.min(98, Math.max(Math.round(realFrac * 100), Math.min(Math.floor(nextBoundary * 100), Math.floor(realFrac * 100) + Math.floor(elapsed / 3))));
+  const [pct, setPct] = useState(0);
+  useEffect(() => {
+    const timer = setInterval(() => setPct((previous) => previous < target ? previous + 1 : previous), 350);
+    return () => clearInterval(timer);
+  }, [target]);
+  const activeIndex = Math.min(Math.floor(realFrac * AUDIT_STEPS.length), AUDIT_STEPS.length - 1);
 
   return (
     <div className="uxn-report-loading" role="region" aria-label="Audit in progress">
@@ -2583,8 +2585,7 @@ function DeckSlides({ report, source, auditedPages = [], auditScreenshot = null,
         <div style={{ position: "absolute", width: T.ornament === "grid" ? "74mm" : "70mm", height: T.ornament === "grid" ? "74mm" : "70mm", borderRadius: T.ornament === "block" ? "7mm" : T.ornament === "frame" ? "0" : "50%", background: T.ornament === "line" ? "transparent" : "rgba(255,255,255,0.035)", border: T.ornament === "grid" ? "0.5mm solid rgba(255,255,255,0.07)" : "none", left: "-18mm", bottom: "-22mm" }} />
         <div style={{ width: "100%", maxWidth: 900, display: "flex", flexDirection: "column", alignItems: "center", gap: 16, position: "relative", zIndex: 1 }}>
           <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 5, padding: "2mm 3mm", textAlign: "center" }}>
-            <div style={{ color: "#FFFFFF", fontWeight: 850, fontSize: 39, lineHeight: 1.1, letterSpacing: "-1.6px" }}>UX<span style={{ color: "#70EDAF" }}>Nest</span></div>
-            <div style={{ color: "#C5E9DA", fontSize: 11, fontWeight: 700, letterSpacing: .45 }}>AI-Powered UX Intelligence</div>
+            <BrandLogo size={64} dark />
           </div>
           <div style={{ ...SLIDE.kicker, marginBottom: 0, lineHeight: 1.2, color: C.now, background: "rgba(255,255,255,0.08)", borderColor: "rgba(255,255,255,0.12)" }}>Senior UX Review · {T.descriptor || "ADAPTIVE SYSTEM"}</div>
           <div style={{ fontFamily: "'Plus Jakarta Sans', sans-serif", fontWeight: T.titleWeight || 800, fontSize: 58 * (T.titleScale || 1), lineHeight: 1.02, color: "#FFFFFF", whiteSpace: "nowrap", letterSpacing: T.letterSpacing || "-1.5pt" }}>UXNest Audit Report</div>
@@ -4170,9 +4171,7 @@ Use BLOCKED if the screenshot is an Access Denied, permission denied, WAF, bot-d
       // Do not invent midpoint pins when no visible element was mapped.
       // An unmapped screenshot remains useful as page context only.
       setVisualEvidence(mappedEvidence);
-      const themeImage = which === "url" ? auditScreenshotRef.current : (images[0]?.dataUrl || images[0]?.url || null);
-      const adaptiveTheme = await extractBrandTheme(themeImage);
-      setReportTheme(adaptiveTheme);
+      setReportTheme({ ...REPORT_THEME_FALLBACK });
       setRawReport(text);
       setReport(parsed);
       setSource(which === "url" ? { mode: "url", url: urlInput.trim() } : { mode: "files", url: "" });
@@ -4383,14 +4382,19 @@ Use BLOCKED if the screenshot is an Access Denied, permission denied, WAF, bot-d
         pdf.addImage(img, "JPEG", 0, 0, 296, 166, undefined, "FAST");
         addSelectableSlideTextLayer(pdf, slides[i]);
       }
-      const name = `uxnest-ux-audit-${new Date().toISOString().slice(0, 10)}.pdf`;
+      let subject = "screen-review";
+      if (source?.mode === "url" && source.url) {
+        try { subject = new URL(source.url).hostname.replace(/^www\./i, ""); } catch { subject = "website"; }
+      }
+      subject = subject.toLowerCase().replace(/[^a-z0-9.-]+/g, "-").slice(0, 100) || "website";
+      const name = `${subject}-uxnest-ai-audit-${new Date().toISOString().slice(0, 10)}.pdf`;
       pdf.save(name);
     } catch (e) {
       setError("Couldn't build the PDF. You can still present from the deck view, or use your browser's Print > Save as PDF.");
     } finally {
       setExporting(false);
     }
-  }, [report, exporting]);
+  }, [report, exporting, source]);
 
   const openHistory = async () => {
     if (!user) return;
