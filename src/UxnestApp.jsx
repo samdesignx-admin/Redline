@@ -2292,8 +2292,8 @@ function SevChip({ severity }) {
 
 // Keep long finding copy in continuation slides instead of allowing text to
 // collide with the deck footer or silently cutting it off.
-const ISSUE_SLIDE_WHY_LIMIT = 245;
-const ISSUE_SLIDE_REC_LIMIT = 230;
+const ISSUE_SLIDE_WHY_LIMIT = 210;
+const ISSUE_SLIDE_REC_LIMIT = 180;
 function shortSlideText(value, limit) {
   const text = String(value || "").replace(/\s+/g, " ").trim();
   if (text.length <= limit) return text;
@@ -2396,13 +2396,13 @@ function IssueSlide({ title, data, n, total, sourceLabel, icon, theme = REPORT_T
             </div>
             <div style={{ marginTop: "auto", borderTop: `0.3mm solid ${T.border}`, paddingTop: "3mm", display: "flex", gap: "3mm", alignItems: "flex-start" }}>
               <SlideIconBadge icon={Check} size={12} theme={T} />
-              <div>
+              <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ fontWeight: 800, fontSize: "8pt", letterSpacing: 0.5, color: T.primary, marginBottom: "1mm", textTransform: "uppercase" }}>Recommendation</div>
                 <div style={{ fontSize: "8.8pt", lineHeight: 1.35, color: T.text, overflowWrap: "break-word" }}>{shortSlideText(iss.recommendation, ISSUE_SLIDE_REC_LIMIT)}</div>
-              </div>
               {(String(iss.why || "").length > ISSUE_SLIDE_WHY_LIMIT || String(iss.recommendation || "").length > ISSUE_SLIDE_REC_LIMIT) && (
                 <div style={{ marginTop: "1.5mm", color: T.primary, fontWeight: 750, fontFamily: "'IBM Plex Mono', monospace", fontSize: "6.4pt" }}>CONTINUED IN DETAILED FINDINGS</div>
               )}
+              </div>
             </div>
           </div>
         ))}
@@ -2533,7 +2533,8 @@ function EvidenceFocusSlide({ screenshot, item, index, n, total, sourceLabel, is
 
 function DeckSlides({ report, source, auditedPages = [], auditScreenshot = null, auditScreenshots = [], visualEvidence = [], theme = REPORT_THEME_FALLBACK }) {
   if (!report) return null;
-  const T = theme || REPORT_THEME_FALLBACK;
+  // A stable light report palette avoids mixing dark adaptive text with fixed white cards.
+  const T = { ...REPORT_THEME_FALLBACK, mode: "uxnest-report", background: "#F8FAF9", text: "#18211F", textDim: "#344740", muted: "#52605C", primary: "#176B5B", accent: "#176B5B", descriptor: "UXNEST SYSTEM" };
   const { summary, usability, visual, accessibility, seo = { intro: "", issues: [] }, trust, conversion, cognitive, aiRecommendations, top10, quickWins, strategic, scorecard } = report;
   const sourceLabel = (() => {
     if (!source || source.mode !== "url" || !source.url) return "SCREEN REVIEW";
@@ -2594,7 +2595,7 @@ function DeckSlides({ report, source, auditedPages = [], auditScreenshot = null,
               <span style={{ fontFamily: "'Plus Jakarta Sans', sans-serif", fontWeight: 800, fontSize: 92, lineHeight: 0.9, color: "#FFFFFF" }}>{summary.score ?? "—"}</span>
               <span style={{ fontSize: 18, color: "#BFD8D2", whiteSpace: "nowrap" }}>/100</span>
             </div>
-            <div style={{ marginTop: "3mm", fontSize: 12, fontWeight: 700, color: scoreColor(summary.score ?? 0), textTransform: "uppercase", letterSpacing: 0.8 }}>{summary.assessment ?? "Unrated"}</div>
+            <div style={{ marginTop: "3mm", fontSize: 12, fontWeight: 700, color: "#D0F5E3", textTransform: "uppercase", letterSpacing: 0.8 }}>{summary.assessment ?? "Unrated"}</div>
           </div>
         </div>
         <div style={{ ...SLIDE.footer, color: "#9CCFC5", borderTopColor: "rgba(255,255,255,0.12)" }}><span>UXNEST · {sourceLabel}</span><span>{next()} / {TOTAL}</span></div>
