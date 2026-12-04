@@ -73,27 +73,7 @@ export default async function handler(req, res) {
   const sess = readSession((req.body || {}).token);
   if (!sess) { res.status(401).json({ error: "Please log in again." }); return; }
   try {
-    if (req.body.action === "checkout") { res.status(403).json({error:"Purchases are disabled during the free beta."}); return; }
-    if (req.body.action === "disabled_checkout") {
-      const quantity = parseQuantity(req.body.quantity);
-      if (!quantity) { res.status(400).json({ error: "Choose between 1 and 20 audits." }); return; }
-      const { productId } = creemConfig();
-      const { data: account } = await db.from("accounts").select("email").eq("id", sess.accountId).maybeSingle();
-      if (!account?.email) throw new Error("Your account email could not be loaded.");
-      const origin = String(req.headers.origin || process.env.SITE_URL || "https://uxnest.ai").replace(/\/$/, "");
-      const requestId = `uxnest_${sess.accountId}_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
-      const checkout = await creemRequest("/v1/checkouts", {
-        method: "POST",
-        body: JSON.stringify({
-          product_id: productId, request_id: requestId, units: quantity, customer: { email: account.email },
-          success_url: `${origin}/payment/success?payment=success`,
-          metadata: { account_id: sess.accountId, quantity: String(quantity), source: "uxnest_web" },
-        }),
-      });
-      if (!checkout.checkout_url || !checkout.id) throw new Error("Creem did not return a checkout URL.");
-      res.status(200).json({ checkout_url: checkout.checkout_url, checkout_id: checkout.id, quantity, total_cents: BETA_PRICE_CENTS * quantity });
-      return;
-    }
+    if (req.body.action !== "verify") { res.status(403).json({ error: "Purchases are disabled during the free beta." }); return; }
     if (req.body.action === "verify") {
       const checkoutId = String(req.body.checkoutId || "").trim();
       if (!checkoutId || checkoutId.length > 200 || !/^[A-Za-z0-9_-]+$/.test(checkoutId) || checkoutId.includes("checkout_id")) { res.status(400).json({ error: "The checkout reference is missing or malformed. Please return to UXNest and contact support if you were charged." }); return; }
