@@ -4047,8 +4047,23 @@ Use BLOCKED if the screenshot is an Access Denied, permission denied, WAF, bot-d
 
     setRunProgress((p) => ({ ...p, status: evidence.rendering === "browser-rendered" ? "Analyzing browser-rendered pages…" : "Analyzing retrieved pages…", done: 1 }));
 
-    // Stage 2: batches consume deterministic retrieved evidence as plain text.
-    return runBatchedAudit((batch) => buildUrlBatchPrompt(cleanUrl, dossier, batch, targetKeywords.split(",").map((v) => v.trim()).filter(Boolean).slice(0, 8)), [], undefined, 1);
+    // Supply rendered visual evidence alongside the retrieved text when available.
+    const sharedEvidence = [];
+    if (primaryScreenshot) {
+      try {
+        const image = await compressScreenshotForVision(primaryScreenshot);
+        const match = /^data:(image\/(?:jpeg|png|webp|gif));base64,(.+)$/s.exec(image);
+        if (match) {
+          const block = { type: "image", source: { type: "base64", media_type: match[1], data: match[2] } };
+          const verdict = await runWithContinuation([{ role: "user", content: [block, { type: "text", text: "Is this a usable screenshot of the requested website " + cleanUrl + ", rather than an error, blank page, CAPTCHA or access-denied page? Output exactly VISUAL EVIDENCE: VALID or VISUAL EVIDENCE: BLOCKED." }] }], undefined, undefined, "visual-evidence-gate");
+          if (/^VISUAL EVIDENCE:\s*VALID\s*$/i.test(verdict.trim())) sharedEvidence.push(block);
+        }
+      } catch (err) {
+        checkRunState();
+        console.warn("Screenshot evidence preparation failed", err);
+      }
+    }
+    return runBatchedAudit((batch) => buildUrlBatchPrompt(cleanUrl, dossier, batch, targetKeywords.split(",").map((v) => v.trim()).filter(Boolean).slice(0, 8)) + (sharedEvidence.length ? "\nA verified rendered screenshot is attached. Use it as direct visual evidence for layout, hierarchy, typography and other visible design findings. Do not infer unseen states." : ""), sharedEvidence, undefined, 1);
   };
 
 
