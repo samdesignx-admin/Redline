@@ -3678,7 +3678,7 @@ export default function UxnestApp() {
 
   async function callClaude(messages, tools, attempt = 0, stage = "audit") {
     checkRunState();
-    const body = { model: "claude-sonnet-5-5", max_tokens: 1000, messages };
+    const body = { model: "claude-sonnet-5-5", max_tokens: 3000, messages };
     if (tools) body.tools = tools;
 
     const requestId = typeof crypto !== "undefined" && crypto.randomUUID
@@ -3829,7 +3829,9 @@ export default function UxnestApp() {
             // Repair only missing sections; reuse the same source evidence,
             // but do not allow fabricated or blank placeholder sections.
             setRunProgress((p) => ({ ...p, status: `Completing ${missing.length} missing analysis section${missing.length === 1 ? "" : "s"}…` }));
-            const repairSpec = missing.map((section) => section.spec).join("\n\n");
+            for (const section of missing) {
+            checkRunState();
+            const repairSpec = section.spec;
             const repairContent = [
               ...sharedContent,
               { type: "text", text: buildPromptForBatch(repairSpec) + synthesisContext +
@@ -3842,6 +3844,7 @@ export default function UxnestApp() {
               `repair-section-${i + 1}`
             );
             text = [text, repaired].filter(Boolean).join("\n\n");
+            }
             missing = missingBatchSections(batchList[i], text);
           }
           if (missing.length) {
@@ -3854,7 +3857,7 @@ export default function UxnestApp() {
           results[i] = { status: "rejected", reason: e };
           if (e && (e.message === "CANCELLED" || e.message === "DEADLINE")) return;
         }
-        completed++;
+        if (results[i]?.status === "fulfilled") completed++;
         setRunProgress((p) => ({ ...p, done: completed + progressOffset }));
       }
     }
@@ -3871,7 +3874,7 @@ export default function UxnestApp() {
     const earlyFailure = coreIndexes.map((i) => results[i]).find((result) => result?.status === "rejected");
     if (earlyFailure) {
       if (earlyFailure.reason?.message === "CANCELLED" || earlyFailure.reason?.message === "DEADLINE") throw earlyFailure.reason;
-      const error = new Error("The source analysis was incomplete; ranking and scoring were not generated. No audit credit was used.");
+      const error = new Error(earlyFailure.reason?.code === "AUDIT_INCOMPLETE" ? earlyFailure.reason.message : "Source analysis failed: " + (earlyFailure.reason?.message || "Unknown error") + ". No audit credit was used.");
       error.code = "AUDIT_INCOMPLETE";
       throw error;
     }
