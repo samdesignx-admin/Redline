@@ -2256,9 +2256,9 @@ ${auditedPages.length ? `<section class="slide">
 const SLIDE = {
   page: {
     width: "296mm", height: "166mm", boxSizing: "border-box", padding: "14mm 16mm",
-    background: "#FCFBF8", color: C.text, pageBreakAfter: "always", position: "relative",
+    background: "#F8FAF9", color: C.text, pageBreakAfter: "always", position: "relative",
     fontFamily: "'Plus Jakarta Sans', sans-serif", overflow: "hidden", display: "flex", flexDirection: "column",
-    border: "0.3mm solid #E7E1D8", boxShadow: "inset 0 3mm 0 #F3EEE5",
+    border: "0.3mm solid #CFE1D7", boxShadow: "inset 0 3mm 0 #EAF5EF",
   },
   kicker: { display: "inline-flex", alignSelf: "flex-start", fontFamily: "'IBM Plex Mono', monospace", fontWeight: 700, fontSize: "8pt", letterSpacing: 1.4, color: C.gold, background: C.goldSoft, border: `0.3mm solid ${C.gold}33`, borderRadius: 99, padding: "1.3mm 3mm", marginBottom: "3.5mm", textTransform: "uppercase" },
   title: { fontFamily: "'Plus Jakarta Sans', sans-serif", fontWeight: 800, fontSize: "28pt", margin: "0 0 3.5mm 0", color: C.dark, letterSpacing: "-0.8pt", lineHeight: 1.05 },
@@ -2456,7 +2456,8 @@ function EvidenceCrop({ screenshot, cx, cy, radius, alt }) {
         ctx.drawImage(image, sx, sy, cropW, cropH, 0, 0, outW, outH);
         const px = Math.max(12, Math.min(outW - 12, (centerX - sx) * outW / cropW));
         const py = Math.max(12, Math.min(outH - 12, (centerY - sy) * outH / cropH));
-        ctx.beginPath(); ctx.arc(px, py, 10, 0, Math.PI * 2); ctx.fillStyle = "#FFFFFF"; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = "#176B5B"; ctx.stroke();
+        const markerRadius = Math.max(22, outW * 0.027);
+        ctx.beginPath(); ctx.arc(px, py, markerRadius, 0, Math.PI * 2); ctx.lineWidth = 9; ctx.strokeStyle = "#FFFFFF"; ctx.stroke(); ctx.lineWidth = 5; ctx.strokeStyle = "#E04B35"; ctx.stroke();
         const result = canvas.toDataURL("image/jpeg", 0.92);
         if (!cancelled) setCrop(result);
       } catch {
@@ -2560,6 +2561,7 @@ function DeckSlides({ report, source, auditedPages = [], auditScreenshot = null,
     && String(item.target || "").trim());
   const seoNotes = Array.isArray(seo?.verificationNotes) ? seo.verificationNotes.filter(Boolean) : [];
   const seoNotePages = seoNotes.flatMap((note) => splitSlideText(note, 650));
+  const continuationKeys = new Set();
   const longIssuePages = [
     ["Usability", usability], ["Visual Design", visual], ["Accessibility", accessibility],
     ["SEO & Search Visibility", seo], ["Trust & Credibility", trust], ["Conversion", conversion],
@@ -2567,6 +2569,9 @@ function DeckSlides({ report, source, auditedPages = [], auditScreenshot = null,
   ].flatMap(([section, data]) => (data?.issues || []).flatMap((issue) => {
     const why = String(issue.why || "");
     const recommendation = String(issue.recommendation || "");
+    const key = (why + "|" + recommendation).toLowerCase().replace(/\s+/g, " ").trim();
+    if (continuationKeys.has(key)) return [];
+    continuationKeys.add(key);
     if (why.length <= ISSUE_SLIDE_WHY_LIMIT && recommendation.length <= ISSUE_SLIDE_REC_LIMIT) return [];
     const whyParts = splitSlideText(why, 480);
     const recommendationParts = splitSlideText(recommendation, 480);
@@ -2659,9 +2664,9 @@ function DeckSlides({ report, source, auditedPages = [], auditScreenshot = null,
           <div style={{ ...SLIDE.rule, width: T.personality === "minimal" ? "22mm" : T.personality === "bold" ? "40mm" : "30mm", height: T.personality === "bold" ? "1.6mm" : "1mm", background: `linear-gradient(90deg, ${T.primary}, ${T.accent})`, borderRadius: `${Math.max(2, Math.min(T.radius || 14, 18))}px` }} />
           <div style={{ fontSize: "10pt", color: T.textDim, marginBottom: "5mm" }}>Visual snapshots of the live pages UXNest retrieved and used as evidence for this audit.</div>
           <div style={{ display: "grid", gridTemplateColumns: (auditScreenshots.length || 1) > 1 ? "1fr 1fr" : "1fr", gap: "6mm", flex: 1, alignContent: "start" }}>
-            {(auditScreenshots.length ? auditScreenshots : [{ url: source?.url || "", screenshot: auditScreenshot }]).slice(0, 3).map((item, index) => (
+            {(auditScreenshots.length ? auditScreenshots : [{ url: source?.url || "", screenshot: auditScreenshot }]).slice(0, 2).map((item, index) => (
               <div key={item.url || index} style={{ border: `0.3mm solid ${T.border}`, borderRadius: "4mm", overflow: "hidden", background: "#FFFFFF", boxShadow: "0 2mm 6mm rgba(30,43,40,0.06)" }}>
-                <div style={{ height: "96mm", background: C.surfaceAlt, display: "flex", alignItems: "flex-start", justifyContent: "center", overflow: "hidden" }}>
+                <div style={{ height: "76mm", background: "#EAF5EF", display: "flex", alignItems: "flex-start", justifyContent: "center", overflow: "hidden" }}>
                   <img src={item.screenshot} alt={"Audited page " + (index + 1)} style={{ width: "100%", height: "100%", objectFit: "contain", objectPosition: "top center", background: "#FFFFFF" }} />
                 </div>
                 <div style={{ padding: "3.5mm 4mm", fontFamily: "'IBM Plex Mono', monospace", fontSize: "7.5pt", color: T.textDim, wordBreak: "break-all" }}>
