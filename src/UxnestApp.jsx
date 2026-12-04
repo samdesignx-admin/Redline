@@ -2294,8 +2294,8 @@ function SevChip({ severity }) {
 
 // Keep long finding copy in continuation slides instead of allowing text to
 // collide with the deck footer or silently cutting it off.
-const ISSUE_SLIDE_WHY_LIMIT = 210;
-const ISSUE_SLIDE_REC_LIMIT = 180;
+const ISSUE_SLIDE_WHY_LIMIT = 340;
+const ISSUE_SLIDE_REC_LIMIT = 260;
 function shortSlideText(value, limit) {
   const text = String(value || "").replace(/\s+/g, " ").trim();
   if (text.length <= limit) return text;
@@ -2394,7 +2394,7 @@ function IssueSlide({ title, data, n, total, sourceLabel, icon, theme = REPORT_T
             </div>
             <div>
               <div style={{ fontWeight: 800, fontSize: "8pt", letterSpacing: 0.5, color: T.muted, marginBottom: "1mm", textTransform: "uppercase" }}>Why it matters</div>
-              <div style={{ fontSize: "8.8pt", lineHeight: 1.35, color: T.textDim, overflowWrap: "break-word" }}>{shortSlideText(iss.why, ISSUE_SLIDE_WHY_LIMIT)}</div>
+              <div style={{ fontSize: "9.2pt", lineHeight: 1.38, color: T.textDim, overflowWrap: "break-word" }}>{shortSlideText(iss.why, ISSUE_SLIDE_WHY_LIMIT)}</div>
             </div>
             <div style={{ marginTop: "auto", borderTop: `0.3mm solid ${T.border}`, paddingTop: "3mm", display: "flex", gap: "3mm", alignItems: "flex-start" }}>
               <SlideIconBadge icon={Check} size={12} theme={T} />
@@ -2437,10 +2437,11 @@ function EvidenceCrop({ screenshot, cx, cy, radius, alt }) {
         // Keep the full screenshot width while zooming vertically around the
         // nominated target. Narrow horizontal crops cut words in half when an
         // AI target is on a long heading near the viewport edge.
-        const cropW = width;
-        const cropH = Math.min(height, Math.max(260, Math.round(width * 0.62)));
+        const cropW = Math.min(width, Math.max(320, Math.round(width * 0.55)));
+        const cropH = Math.min(height, Math.max(160, Math.round(height * 0.32)));
         const centerY = height * (Number.isFinite(Number(cy)) ? Number(cy) : 50) / 100;
-        const sx = 0;
+        const centerX = width * (Number.isFinite(Number(cx)) ? Number(cx) : 50) / 100;
+        const sx = Math.max(0, Math.min(width - cropW, Math.round(centerX - cropW / 2)));
         const sy = Math.max(0, Math.min(height - cropH, Math.round(centerY - cropH / 2)));
         const canvas = document.createElement("canvas");
         // Avoid enlarging small screenshot crops more than 2x; interpolation softens UI text.
@@ -2469,13 +2470,13 @@ function EvidenceCrop({ screenshot, cx, cy, radius, alt }) {
       <div style={{ position: "relative", minHeight: 0, overflow: "hidden", background: "#F8FCF9", display: "flex", alignItems: "center", justifyContent: "center" }}>
         <img src={crop || screenshot} alt={alt} style={{ width: "100%", height: "100%", objectFit: "contain", display: "block" }} />
         <span style={{ position: "absolute", bottom: "2mm", left: "3mm", borderRadius: "2mm", padding: "1.3mm 2.5mm", color: "#FFFFFF", background: "rgba(8,57,42,.9)", fontFamily: "'IBM Plex Mono',monospace", fontSize: "7.5pt" }}>
-          TARGET DETAIL · FULL-WIDTH CROP
+          AI-SUGGESTED DETAIL
         </span>
       </div>
       <div style={{ position: "relative", minHeight: 0, overflow: "hidden", borderTop: "0.3mm solid #D9E5DE", background: "#E9F2ED", display: "flex", alignItems: "center", justifyContent: "center" }}>
-        <img src={screenshot} alt="Full page context" style={{ width: "100%", height: "100%", objectFit: "contain", objectPosition: "top center", display: "block" }} />
+        <img src={screenshot} alt="Original screenshot context" style={{ width: "100%", height: "100%", objectFit: "contain", objectPosition: "top center", display: "block" }} />
         <span style={{ position: "absolute", left: "3mm", bottom: "1mm", color: "#FFFFFF", background: "rgba(8,57,42,.75)", fontFamily: "'IBM Plex Mono',monospace", fontSize: "6.5pt", padding: "0.5mm 2mm", borderRadius: "1.5mm" }}>
-          FULL PAGE CONTEXT
+          ORIGINAL SCREENSHOT
         </span>
       </div>
     </div>
@@ -2491,7 +2492,7 @@ function EvidenceFocusSlide({ screenshot, item, index, n, total, sourceLabel, is
     const end = s.slice(0, max).lastIndexOf(" ");
     return s.slice(0, Math.max(100, end)) + "…";
   };
-  const title = clip(item.issueTitle || issue?.title || "Visual finding", 98);
+  const title = clip(item.issueTitle || issue?.title || "Visual finding", 140);
   return (
     <div className="deck-slide" style={{ ...SLIDE.page, paddingBottom: "25mm", background: T.background, color: T.text, borderColor: T.border, boxShadow: `inset 0 3mm 0 ${T.soft}` }}>
       <div style={{ ...SLIDE.kicker, color: T.primary, background: T.soft, borderColor: T.border }}>Visual Evidence · Finding {index + 1}</div>
@@ -2607,12 +2608,12 @@ function DeckSlides({ report, source, auditedPages = [], auditScreenshot = null,
         <div style={{ ...SLIDE.kicker, color: T.primary, background: T.soft, borderColor: T.border, borderRadius: `${Math.min(T.radius || 14, 18)}px` }}>Overview</div>
         <h2 style={{ ...SLIDE.title, color: T.text, fontWeight: T.titleWeight || 800, fontSize: `${28 * (T.titleScale || 1)}pt`, letterSpacing: T.letterSpacing || "-0.8pt" }}>Executive Summary</h2>
         <div style={{ ...SLIDE.rule, width: T.personality === "minimal" ? "22mm" : T.personality === "bold" ? "40mm" : "30mm", height: T.personality === "bold" ? "1.6mm" : "1mm", background: `linear-gradient(90deg, ${T.primary}, ${T.accent})`, borderRadius: `${Math.max(2, Math.min(T.radius || 14, 18))}px` }} />
-        <p style={{ fontSize: "11pt", lineHeight: 1.55, color: C.textDim, maxWidth: "220mm", margin: "0 0 5mm 0" }}>{summary.intro}</p>
+        <p style={{ fontSize: "11pt", lineHeight: 1.55, color: T.textDim, maxWidth: "220mm", margin: "0 0 5mm 0" }}>{summary.intro}</p>
         {source?.mode === "url" && (
-          <div style={{ background: C.surfaceAlt, border: `0.35mm solid ${C.border}`, borderRadius: "2.5mm", padding: "3.5mm 4mm", marginBottom: "5mm", maxWidth: "240mm" }}>
+          <div style={{ background: C.surfaceAlt, border: `0.35mm solid ${T.border}`, borderRadius: "2.5mm", padding: "3.5mm 4mm", marginBottom: "5mm", maxWidth: "240mm" }}>
             <div style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: "7.5pt", letterSpacing: 0.8, color: C.gold, marginBottom: "2mm" }}>PAGES TESTED IN THIS AUDIT</div>
             {auditedPages.length > 0 ? auditedPages.map((url) => (
-              <div key={url} style={{ fontSize: "8.5pt", color: C.textDim, lineHeight: 1.45, wordBreak: "break-all" }}>• {url}</div>
+              <div key={url} style={{ fontSize: "8.5pt", color: T.textDim, lineHeight: 1.45, wordBreak: "break-all" }}>• {url}</div>
             )) : (
               <div style={{ fontSize: "8.5pt", color: C.muted }}>No individual page list was captured for this legacy audit.</div>
             )}
@@ -2653,14 +2654,14 @@ function DeckSlides({ report, source, auditedPages = [], auditScreenshot = null,
           <div style={{ ...SLIDE.kicker, color: T.primary, background: T.soft, borderColor: T.border, borderRadius: `${Math.min(T.radius || 14, 18)}px` }}>Audit Coverage</div>
           <h2 style={{ ...SLIDE.title, color: T.text, fontWeight: T.titleWeight || 800, fontSize: `${28 * (T.titleScale || 1)}pt`, letterSpacing: T.letterSpacing || "-0.8pt" }}>Pages Reviewed</h2>
           <div style={{ ...SLIDE.rule, width: T.personality === "minimal" ? "22mm" : T.personality === "bold" ? "40mm" : "30mm", height: T.personality === "bold" ? "1.6mm" : "1mm", background: `linear-gradient(90deg, ${T.primary}, ${T.accent})`, borderRadius: `${Math.max(2, Math.min(T.radius || 14, 18))}px` }} />
-          <div style={{ fontSize: "10pt", color: C.textDim, marginBottom: "5mm" }}>Visual snapshots of the live pages UXNest retrieved and used as evidence for this audit.</div>
+          <div style={{ fontSize: "10pt", color: T.textDim, marginBottom: "5mm" }}>Visual snapshots of the live pages UXNest retrieved and used as evidence for this audit.</div>
           <div style={{ display: "grid", gridTemplateColumns: (auditScreenshots.length || 1) > 1 ? "1fr 1fr" : "1fr", gap: "6mm", flex: 1, alignContent: "start" }}>
             {(auditScreenshots.length ? auditScreenshots : [{ url: source?.url || "", screenshot: auditScreenshot }]).slice(0, 3).map((item, index) => (
-              <div key={item.url || index} style={{ border: "0.3mm solid #E5DED4", borderRadius: "4mm", overflow: "hidden", background: "#FFFFFF", boxShadow: "0 2mm 6mm rgba(30,43,40,0.06)" }}>
-                <div style={{ height: "82mm", background: C.surfaceAlt, display: "flex", alignItems: "flex-start", justifyContent: "center", overflow: "hidden" }}>
+              <div key={item.url || index} style={{ border: `0.3mm solid ${T.border}`, borderRadius: "4mm", overflow: "hidden", background: "#FFFFFF", boxShadow: "0 2mm 6mm rgba(30,43,40,0.06)" }}>
+                <div style={{ height: "96mm", background: C.surfaceAlt, display: "flex", alignItems: "flex-start", justifyContent: "center", overflow: "hidden" }}>
                   <img src={item.screenshot} alt={"Audited page " + (index + 1)} style={{ width: "100%", height: "100%", objectFit: "contain", objectPosition: "top center", background: "#FFFFFF" }} />
                 </div>
-                <div style={{ padding: "3.5mm 4mm", fontFamily: "'IBM Plex Mono', monospace", fontSize: "7.5pt", color: C.textDim, wordBreak: "break-all" }}>
+                <div style={{ padding: "3.5mm 4mm", fontFamily: "'IBM Plex Mono', monospace", fontSize: "7.5pt", color: T.textDim, wordBreak: "break-all" }}>
                   {item.url || "Audited page"}
                 </div>
               </div>
@@ -2765,15 +2766,15 @@ function DeckSlides({ report, source, auditedPages = [], auditScreenshot = null,
         });
       })()}
 
-      <div className="deck-slide" style={{ ...SLIDE.page, justifyContent: "center" }}>
+      <div className="deck-slide" style={{ ...SLIDE.page, background: T.background, color: T.text, borderColor: T.border, justifyContent: "center" }}>
         <div style={{ ...SLIDE.kicker, color: T.primary, background: T.soft, borderColor: T.border, borderRadius: `${Math.min(T.radius || 14, 18)}px` }}>Decision</div>
         <h2 style={{ ...SLIDE.title, color: T.text, fontWeight: T.titleWeight || 800, fontSize: `${28 * (T.titleScale || 1)}pt`, letterSpacing: T.letterSpacing || "-0.8pt" }}>Final Verdict</h2>
         <div style={{ ...SLIDE.rule, width: T.personality === "minimal" ? "22mm" : T.personality === "bold" ? "40mm" : "30mm", height: T.personality === "bold" ? "1.6mm" : "1mm", background: `linear-gradient(90deg, ${T.primary}, ${T.accent})`, borderRadius: `${Math.max(2, Math.min(T.radius || 14, 18))}px` }} />
-        <p style={{ fontSize: "13pt", lineHeight: 1.6, color: C.text, maxWidth: "220mm", margin: "0 0 6mm 0" }}>{scorecard.verdict || "—"}</p>
+        <p style={{ fontSize: "13pt", lineHeight: 1.6, color: T.text, maxWidth: "220mm", margin: "0 0 6mm 0" }}>{scorecard.verdict || "—"}</p>
         {aiRecommendations && (
-          <div style={{ background: C.surface, border: `1px solid ${C.border}`, borderRadius: "3mm", padding: "6mm", maxWidth: "230mm" }}>
+          <div style={{ background: T.surface, border: `1px solid ${T.border}`, borderRadius: "3mm", padding: "6mm", maxWidth: "230mm" }}>
             <div style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: "8pt", letterSpacing: 1, color: C.gold, marginBottom: "2.5mm" }}>WHERE TO INVEST NEXT</div>
-            <p style={{ fontSize: "10pt", lineHeight: 1.5, color: C.textDim, margin: 0 }}>{aiRecommendations}</p>
+            <p style={{ fontSize: "10pt", lineHeight: 1.5, color: T.textDim, margin: 0 }}>{aiRecommendations}</p>
           </div>
         )}
         <p style={{ position: "absolute", bottom: "16mm", left: "16mm", right: "16mm", fontSize: "7.5pt", color: C.muted, lineHeight: 1.4 }}>
