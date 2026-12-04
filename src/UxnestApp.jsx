@@ -2988,7 +2988,7 @@ function SectionKicker({ children, onDark }) {
   return <div style={{ fontFamily: "'Plus Jakarta Sans', sans-serif", fontWeight: 800, fontSize: 12.5, letterSpacing: 2, color: onDark ? C.now : C.gold, marginBottom: 14, textTransform: "uppercase" }}>{children}</div>;
 }
 
-function LandingPage({ onStart, onOpenLegal, isLoggedIn, auditError }) {
+function LandingPage({ onStart, onOpenLegal, isLoggedIn, auditError, auditsUsed, paidAudits }) {
   const [homeUrl, setHomeUrl] = useState("");
   const h2 = { fontFamily: "'Plus Jakarta Sans', sans-serif", fontWeight: 800, fontSize: 34, letterSpacing: -0.8, color: C.text, margin: "0 0 10px 0", lineHeight: 1.2 };
   const sect = { padding: "44px 0", textAlign: "center" };
@@ -3012,6 +3012,7 @@ function LandingPage({ onStart, onOpenLegal, isLoggedIn, auditError }) {
             <input aria-label="Website URL" required value={homeUrl} onChange={(e) => setHomeUrl(e.target.value)} placeholder="Enter your website URL" inputMode="url" autoComplete="url" style={{ flex: "1 1 230px", minWidth: 0, border: "none", borderRadius: 10, padding: "14px 12px", fontSize: 16, color: "#143D30", background: "#F4FAF6" }} />
             <button type="submit" style={{ flex: "1 0 auto", background: "#118B62", color: "#FFFFFF", border: "none", borderRadius: 10, padding: "14px 20px", fontSize: 15, fontWeight: 800, cursor: "pointer" }}>Start free audit <ArrowRight size={16} style={{verticalAlign:"middle"}} /></button>
           </form>
+          {isLoggedIn && <div role="status" style={{margin:"14px auto 0",maxWidth:620,color:"#FFFFFF",fontSize:15,fontWeight:700}}> {Math.max(0, AUDIT_QUOTA - auditsUsed)} of 3 free audits remaining this month{paidAudits > 0 && <span style={{display:"block",fontSize:12,fontWeight:400,marginTop:4}}>{paidAudits} additional audit credits</span>}<span style={{display:"block",fontSize:12,fontWeight:400,marginTop:4}}>Renews on the first of each month (UTC)</span></div>}
           {auditError && <p role="alert" style={{color:"#FFD6C9",fontSize:13}}>{auditError}</p>}
           <p style={{ color: "#B6D8C9", fontSize: 12.5, lineHeight: 1.7, margin: "15px auto 0" }}>
             No credit card required · No subscription · Free during beta
@@ -4931,7 +4932,7 @@ Use BLOCKED if the screenshot is an Access Denied, permission denied, WAF, bot-d
         ) : page === "help" ? (
           <HelpPage getToken={getToken} user={user} onLogin={() => requireLogin("billing")} onClose={() => setPage("landing")} />
         ) : page === "landing" && !analyzing ? (
-          <LandingPage onStart={(value) => { setMode("url"); setReport(null); setError(null); if (typeof value === "string") { setAuditTitle(""); setTargetKeywords(""); onRunUrl(value); } else { document.getElementById("uxnest-hero-title")?.scrollIntoView({behavior:"smooth"}); } }} onOpenLegal={setLegalPage} isLoggedIn={!!user} auditError={error} />
+          <LandingPage onStart={(value) => { setMode("url"); setReport(null); setError(null); if (typeof value === "string") { setAuditTitle(""); setTargetKeywords(""); onRunUrl(value); } else { document.getElementById("uxnest-hero-title")?.scrollIntoView({behavior:"smooth"}); } }} onOpenLegal={setLegalPage} isLoggedIn={!!user} auditError={error} auditsUsed={auditsUsed} paidAudits={paidAudits} />
         ) : page === "admin" ? (
           <AdminPage C={C} onExit={() => setPage("landing")} />
         ) : page === "dashboard" && !analyzing ? (
