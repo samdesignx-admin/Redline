@@ -5,7 +5,7 @@ import { requireDb, readSession } from "./_lib.js";
 
 export const maxDuration = 20;
 
-const AUDIT_QUOTA = 1; // first completed audit is free; additional audits consume purchased credits
+const AUDIT_QUOTA = 3; // first completed audit is free; additional audits consume purchased credits
 
 export default async function handler(req, res) {
   if (req.method !== "POST") {
@@ -38,8 +38,9 @@ export default async function handler(req, res) {
 
     /* ---------------- Check remaining quota ---------------- */
     if (action === "quota") {
-      const { data } = await db.from("accounts").select("audits_used, paid_audits").eq("id", accountId).maybeSingle();
-      const used = (data && data.audits_used) || 0;
+      const { data, error } = await db.from("accounts").select("beta_month, beta_used, paid_audits").eq("id", accountId).maybeSingle();
+      if (error || !data) throw error || new Error("Account not found");
+      const used = data.beta_month === new Date().toISOString().slice(0,7)+"-01" ? data.beta_used : 0;
       const paid = (data && data.paid_audits) || 0;
       res.status(200).json({ used, quota: AUDIT_QUOTA, paid, remaining: Math.max(AUDIT_QUOTA - used, 0) + paid });
       return;
@@ -67,7 +68,7 @@ export default async function handler(req, res) {
       });
       if (error) {
         if (String(error.message || "").includes("AUDIT_PAYMENT_REQUIRED")) {
-          res.status(402).json({ error: "Your free audit has been used. Purchase another audit for $5.", code: "AUDIT_PAYMENT_REQUIRED" });
+          res.status(429).json({ error: "Your monthly audit allowance has been used. It renews next month.", code: "AUDIT_PAYMENT_REQUIRED" });
           return;
         }
         throw error;
