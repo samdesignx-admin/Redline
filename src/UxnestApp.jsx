@@ -3944,12 +3944,25 @@ export default function UxnestApp() {
     // Stage 1: retrieve the actual public website directly. Search indexing is
     // supplementary information, not a prerequisite for auditing a live URL.
     setRunProgress({ round: 0, status: "Retrieving the live website…", done: 0, total: REPORT_BATCHES.length + 1 });
-    const response = await fetch("/api/fetch-url", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ url: cleanUrl, navLimit, targetKeywords }),
-    });
-    const evidence = await response.json().catch(() => ({}));
+    let response, evidence;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      checkRunState();
+      try {
+        response = await fetch("/api/fetch-url", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ url: cleanUrl, navLimit, targetKeywords }),
+        });
+        if ([502, 503, 504].includes(response.status)) throw new Error("HTTP " + response.status);
+        evidence = await response.json();
+        break;
+      } catch (err) {
+        checkRunState();
+        if (attempt === 1) throw new Error("Website retrieval failed after two attempts. The capture service may be temporarily unavailable or your connection interrupted. Please retry the audit.");
+        setRunProgress(p => ({ ...p, status: "Website capture interrupted — retrying once…" }));
+        await waitInterruptible(1500);
+      }
+    }
 
     const visualOnly = response.ok && evidence.evidenceStatus === "VISUAL_ONLY";
     if (!response.ok || (evidence.evidenceStatus !== "SUFFICIENT" && !visualOnly)) {
