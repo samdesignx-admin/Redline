@@ -1272,13 +1272,12 @@ function Footer({ onOpenLegal, onNavigatePage, onNavigateSection, isLoggedIn }) 
     { title: "New Audit", key: "audit" },
     { title: "My Audits", key: "myaudits" },
     { title: "UX Toolkit", key: "dashboard" },
-    ...(isLoggedIn ? [{ title: "Billing & Purchases", key: "billing" }] : []),
   ];
   const exploreLinks = [
     { title: "Features", key: "features" },
     { title: "Analysis Frameworks", key: "analysis-frameworks" },
     { title: "How It Works", key: "how-it-works" },
-    { title: "Pricing", key: "pricing" },
+    { title: "Free Beta", key: "pricing" },
     { title: "Early Access", key: "early-access" },
     { title: "Future Tools (Coming Soon)", key: "coming-soon" },
   ];
@@ -2938,8 +2937,6 @@ function HistoryPanel({ entries, onOpen, onClose, loading }) {
 /* Marketing landing page                                                   */
 /* ----------------------------------------------------------------------- */
 const FEATURES = [
-  { icon: ImageIcon, img: "/images/feature-screenshots.jpg", title: "Screenshot Analysis", desc: "Upload screenshots and interface designs for AI-assisted visual UX review." },
-  { icon: FileType2, img: "/images/feature-pdf.jpg", title: "PDF Upload", desc: "Submit design documents, wireframes, or prototypes as PDFs." },
   { icon: Globe, img: "/images/feature-url.jpg", title: "URL Crawl & Review", desc: "Enter a URL and UXNest explores the top pages for a site-wide audit." },
   { icon: FileText, img: "/images/feature-reports.jpg", title: "Structured UX & SEO Reports", desc: "Evidence-based findings across seven areas, including website SEO where verifiable." },
   { icon: Lightbulb, img: "/images/feature-ai.jpg", title: "AI Recommendations", desc: "Prioritized, actionable recommendations ranked by impact." },
@@ -2967,7 +2964,7 @@ const REPORT_DELIVERABLES = [
 
 const STEPS = [
   { n: "01", title: "Accept Terms", desc: "Review and accept our disclaimer before submitting." },
-  { n: "02", title: "Upload or Enter URL", desc: "Add screenshots, a PDF, or a website URL to analyze." },
+  { n: "02", title: "Enter Website URL", desc: "Enter a public website URL to analyze." },
   { n: "03", title: "AI Analyzes", desc: "The engine performs a deep multi-framework UX audit." },
   { n: "04", title: "Get Your Report", desc: "View the report online and export the slide deck." },
 ];
@@ -2985,6 +2982,7 @@ function SectionKicker({ children, onDark }) {
 }
 
 function LandingPage({ onStart, onOpenLegal, isLoggedIn }) {
+  const [homeUrl, setHomeUrl] = useState("");
   const h2 = { fontFamily: "'Plus Jakarta Sans', sans-serif", fontWeight: 800, fontSize: 34, letterSpacing: -0.8, color: C.text, margin: "0 0 10px 0", lineHeight: 1.2 };
   const sect = { padding: "44px 0", textAlign: "center" };
   return (
@@ -2997,20 +2995,21 @@ function LandingPage({ onStart, onOpenLegal, isLoggedIn }) {
             <Sparkles size={15} strokeWidth={2} /> AI-POWERED UX INTELLIGENCE
           </div>
           <h1 id="uxnest-hero-title" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif", fontWeight: 850, fontSize: "clamp(34px, 6.5vw, 56px)", color: "#FFFFFF", margin: "0 auto 16px", maxWidth: 750, lineHeight: 1.1, letterSpacing: "-1.5px" }}>
-            Your first complete UX audit is free.
+            Audit your website. Improve your UX.
           </h1>
           <p style={{ color: "#C7E4D8", fontSize: "clamp(15px, 2.3vw, 17px)", lineHeight: 1.7, margin: "0 auto 25px", maxWidth: 640 }}>
             Uncover usability friction, design issues, accessibility concerns, conversion opportunities, and SEO signals when verifiable.
             Nest Audit turns evidence into prioritized recommendations and shareable reports.
           </p>
-          <button onClick={onStart} style={{ background: "linear-gradient(110deg, #79EEB3, #36D997)", color: "#0C3F32", border: "none", borderRadius: 999, padding: "16px 30px", fontSize: 16, fontWeight: 850, cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 10, boxShadow: "0 8px 24px rgba(3,38,28,.24)" }}>
-            {isLoggedIn ? "Start a new audit" : "Start my free audit"} <ArrowRight size={18} />
-          </button>
+          <form onSubmit={(e) => { e.preventDefault(); if (homeUrl.trim()) onStart(homeUrl.trim()); }} style={{ display: "flex", flexWrap: "wrap", gap: 10, maxWidth: 620, margin: "0 auto", padding: 8, background: "#FFFFFF", borderRadius: 16 }}>
+            <input aria-label="Website URL" required value={homeUrl} onChange={(e) => setHomeUrl(e.target.value)} placeholder="Enter your website URL" inputMode="url" autoComplete="url" style={{ flex: "1 1 230px", minWidth: 0, border: "none", borderRadius: 10, padding: "14px 12px", fontSize: 16, color: "#143D30", background: "#F4FAF6" }} />
+            <button type="submit" style={{ flex: "1 0 auto", background: "#118B62", color: "#FFFFFF", border: "none", borderRadius: 10, padding: "14px 20px", fontSize: 15, fontWeight: 800, cursor: "pointer" }}>Start free audit <ArrowRight size={16} style={{verticalAlign:"middle"}} /></button>
+          </form>
           <p style={{ color: "#B6D8C9", fontSize: 12.5, lineHeight: 1.7, margin: "15px auto 0" }}>
-            One completed audit free per account · No credit card required · $5 per additional audit during beta
+            3 free audits every month · No credit card required
           </p>
           <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 10, marginTop: 25 }}>
-            {["Website URLs", "Screenshots", "PDF uploads"].map((item) => (
+            {["Website UX", "SEO insights", "PDF reports"].map((item) => (
               <span key={item} style={{ background: "rgba(255,255,255,.065)", border: "1px solid rgba(181,235,211,.2)", borderRadius: 999, padding: "8px 13px", color: "#D7EEE4", fontSize: 12, fontWeight: 700, display: "inline-flex", alignItems: "center", gap: 6 }}>
                 <Check size={13} color="#7BE9AD" /> {item}
               </span>
@@ -3026,7 +3025,7 @@ function LandingPage({ onStart, onOpenLegal, isLoggedIn }) {
       <div id="features" style={{ ...sect, scrollMarginTop: 96 }}>
         <SectionKicker>FEATURES</SectionKicker>
         <h2 style={h2}>Everything You Need for a Complete UX Audit</h2>
-        <p style={{ color: C.muted, fontSize: 14, maxWidth: 480, margin: "0 auto 26px" }}>From upload to report delivery, every step is designed to give you expert-level UX insight.</p>
+        <p style={{ color: C.muted, fontSize: 14, maxWidth: 480, margin: "0 auto 26px" }}>From website URL to report delivery, every step is designed to give you expert-level UX insight.</p>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))", gap: 14, textAlign: "left" }}>
           {FEATURES.map((f) => { const Icon = f.icon; return (
             <div key={f.title} style={{ background: C.surface, border: `1px solid ${C.border}`, borderRadius: 16, overflow: "hidden", padding: 0, boxShadow: "0 6px 20px rgba(18,48,43,0.07)" }}>
@@ -3049,7 +3048,7 @@ function LandingPage({ onStart, onOpenLegal, isLoggedIn }) {
         <h2 id="ux-analysis-heading" style={h2}>Complete UX Intelligence, From Analysis to Action</h2>
         <p style={{ color: C.textDim, fontSize: 14, maxWidth: 620, margin: "0 auto 26px", lineHeight: 1.7 }}>
           Seven core analysis areas help uncover what works, where users struggle, and what to improve next.
-          Findings are limited to what UXNest can verify from the provided website, screenshots or documents.
+          Findings are limited to what UXNest can verify from the provided website.
         </p>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 14, textAlign: "left" }}>
           {DIMENSIONS.map((d) => { const Icon = d.icon; return (
@@ -3077,7 +3076,7 @@ function LandingPage({ onStart, onOpenLegal, isLoggedIn }) {
           );})}
         </div>
         <p style={{ fontSize: 11.5, lineHeight: 1.65, color: C.muted, maxWidth: 640, margin: "16px auto 0" }}>
-          SEO and technical website signals are assessed when URL evidence is available. Screenshot-only audits cannot verify technical SEO, and automated accessibility findings do not certify legal or WCAG compliance.
+          SEO and technical website signals are assessed when URL evidence is available. Automated accessibility findings do not certify legal or WCAG compliance.
         </p>
 
         <div style={{ marginTop: 34, padding: "28px clamp(16px, 4vw, 30px)", background: "linear-gradient(145deg,#EDF9F2,#F8FCFA)", border: "1px solid #BDE6D0", borderRadius: 20, textAlign: "left" }}>
@@ -3121,13 +3120,13 @@ function LandingPage({ onStart, onOpenLegal, isLoggedIn }) {
 
       {/* Free access */}
       <div id="pricing" style={{ ...sect, scrollMarginTop: 96 }}>
-        <SectionKicker>Pricing</SectionKicker>
-        <h2 style={h2}>Simple, pay-as-you-go pricing</h2>
+        <SectionKicker>Free beta</SectionKicker>
+        <h2 style={h2}>Three free audits every month</h2>
         <p style={{ color: C.textDim, fontSize: 14.5, lineHeight: 1.6, maxWidth: 500, margin: "0 auto 24px" }}>
-          Get your first complete audit free. Additional audits are $5 each during beta (normally $10). Buy 1–20 audit credits per purchase. No subscription.
+          Create a free account and run up to three complete website audits each calendar month. No payment or subscription required.
         </p>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 12, maxWidth: 620, margin: "0 auto 24px", textAlign: "left" }}>
-          {["1 complete audit free", "$5 per additional audit during beta (normally $10)", `${SCREEN_LIMIT} screens or ${NAV_LIMIT} pages per audit`, "Screenshots, PDFs and URL audits", "Seven evidence-based analysis areas", "AI recommendations and Top 10", "Searchable presentation PDF with optional evidence pages", "No subscription required"].map((f) => (
+          {["3 complete audits free each month", "Automatic monthly renewal", `Up to ${NAV_LIMIT} pages per audit`, "Website URL audits", "Seven evidence-based analysis areas", "AI recommendations and Top 10", "Searchable presentation PDF with optional evidence pages", "No subscription required"].map((f) => (
             <div key={f} style={{ display: "flex", gap: 8, fontSize: 13, color: C.textDim }}>
               <Check size={15} color={C.gold} style={{ flexShrink: 0, marginTop: 2 }} />{f}
             </div>
@@ -3181,7 +3180,7 @@ function LandingPage({ onStart, onOpenLegal, isLoggedIn }) {
       {/* CTA */}
       <div style={{ ...sect, position: "relative", left: "50%", marginLeft: "-50vw", width: "100vw", background: `linear-gradient(135deg, ${C.dark}, ${C.darkAlt})`, padding: "52px 18px", marginBottom: 0 }}>
         <h2 style={{ ...h2, color: "#FFFFFF" }}>Ready to Transform Your UX?</h2>
-        <p style={{ color: "#BFD8D2", fontSize: 14.5, margin: "0 0 20px" }}>Get a professional-grade UX audit in minutes. Your first audit is free; additional audits are $5 during beta (normally $10). Buy 1–20 audit credits per purchase.</p>
+        <p style={{ color: "#BFD8D2", fontSize: 14.5, margin: "0 0 20px" }}>Get a professional-grade UX audit in minutes. Get three free website audits every month. No credit card required.</p>
         <button onClick={onStart} style={{ background: C.now, color: C.dark, borderRadius: 999, border: "none", borderRadius: 10, padding: "13px 26px", fontSize: 14.5, fontWeight: 600, cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 8 }}>
           Start Your Free Audit <ArrowRight size={15} />
         </button>
@@ -4236,12 +4235,12 @@ Use BLOCKED if the screenshot is an Access Denied, permission denied, WAF, bot-d
       } else if (msg === "DEADLINE") {
         setError("The audit hit the 5-minute limit before producing anything usable. The service may be under heavy load — try again shortly, or reduce the number of screens per run.");
       } else if (e && e.code === "AUDIT_ENVIRONMENT_BLOCKED") {
-        setError("⚠️ Audit incomplete — this website blocked UXNest's audit environment. This does not mean the website is inaccessible to normal visitors, so we did not generate UX scores. Try again later, use a specific public page, or upload screenshots for a visual audit.");
+        setError("⚠️ Audit incomplete — this website blocked UXNest's audit environment. This does not mean the website is inaccessible to normal visitors, so we did not generate UX scores. Try again later, use a specific public page, or use another public website.");
       } else if (e && e.code === "AUDIT_INCOMPLETE") {
-        setError(e.message || "The report was incomplete, so no audit credit was used. Try again or upload screenshots.");
+        setError(e.message || "The report was incomplete, so no audit credit was used. Try again or use another public website.");
       } else if (e && e.code === "AUDIT_INSUFFICIENT_EVIDENCE") {
         const detail = e.evidenceReason ? ` Reason: ${e.evidenceReason}` : "";
-        setError(`We couldn't complete this audit because UXNest couldn't verify enough public website content. We won't generate a score based on guesses.${detail} Try a specific public page, retry later, or upload screenshots instead.`);
+        setError(`We couldn't complete this audit because UXNest couldn't verify enough public website content. We won't generate a score based on guesses.${detail} Try a specific public page, retry later, or use another public website.`);
       } else {
         setError(msg || "Something went wrong running the audit. Please try again.");
       }
@@ -4884,7 +4883,7 @@ Use BLOCKED if the screenshot is an Access Denied, permission denied, WAF, bot-d
           <div style={{ maxWidth: 720, margin: "10px auto 0", display: "flex", justifyContent: "flex-end" }}>
           <nav id="uxnest-account-menu" aria-label="Account and help" className="nav-account-menu" style={{ width: "min(100%, 370px)", background: C.surface, border: `1px solid ${C.border}`, borderRadius: 14, overflow: "hidden", boxShadow: "0 10px 28px rgba(18,48,43,0.14)" }}>
             {[...(report ? [["audit", "Report", FileText]] : []), ["myaudits", "My Audits", ClipboardList], ["dashboard", "Toolkit", Gauge],
-              ...(user ? [["billing", "Billing & Purchases", Receipt]] : []), ["help", "Help & Support", LifeBuoy]].map(([key, label, Icon]) => (
+              ["help", "Help & Support", LifeBuoy]].map(([key, label, Icon]) => (
               <button key={key} onClick={() => { setPage(key); setLegalPage(null); setMenuOpen(false); }} style={{ display: "flex", alignItems: "center", gap: 10, width: "100%", textAlign: "left", background: page === key && !legalPage ? C.goldSoft : "transparent", border: "none", borderBottom: `1px solid ${C.borderSoft}`, color: page === key && !legalPage ? C.gold : C.text, fontSize: 14, fontWeight: 600, padding: "14px 16px", cursor: "pointer" }}>
                 <Icon size={16} /> {label}
               </button>
@@ -4924,7 +4923,7 @@ Use BLOCKED if the screenshot is an Access Denied, permission denied, WAF, bot-d
         ) : page === "help" ? (
           <HelpPage getToken={getToken} user={user} onLogin={() => requireLogin("billing")} onClose={() => setPage("landing")} />
         ) : page === "landing" && !analyzing ? (
-          <LandingPage onStart={() => setPage("audit")} onOpenLegal={setLegalPage} isLoggedIn={!!user} />
+          <LandingPage onStart={(value) => { setMode("url"); if (typeof value === "string") setUrlInput(value); setReport(null); setError(null); setPage("audit"); }} onOpenLegal={setLegalPage} isLoggedIn={!!user} />
         ) : page === "admin" ? (
           <AdminPage C={C} onExit={() => setPage("landing")} />
         ) : page === "dashboard" && !analyzing ? (
@@ -4938,7 +4937,7 @@ Use BLOCKED if the screenshot is an Access Denied, permission denied, WAF, bot-d
                 <header className="audit-launch-header">
                   <div className="audit-launch-header__kicker"><Sparkles size={14} /> NEW AUDIT</div>
                   <h1>Start your UX audit</h1>
-                  <p>Enter a website URL to analyze its experience, or upload screenshots and PDFs for a visual review.</p>
+                  <p>Enter a public website URL to analyze its user experience and SEO.</p>
                 </header>
 
                 <section className="audit-source-card" aria-label="Start a new UX audit">
@@ -4946,14 +4945,7 @@ Use BLOCKED if the screenshot is an Access Denied, permission denied, WAF, bot-d
                     <span>YOUR STARTING POINT</span>
                     <strong>What would you like to review?</strong>
                   </div>
-                  <ModeTabs mode={mode} setMode={(next) => { setMode(next); setError(null); }} />
-                  <div id="audit-source-panel" role="tabpanel" aria-labelledby={`audit-tab-${mode}`}>
-                    {mode === "url" ? (
-                      <UrlScreen url={urlInput} setUrl={setUrlInput} targetKeywords={targetKeywords} setTargetKeywords={setTargetKeywords} onRun={onRunUrl} error={error} navLimit={navLimit} />
-                    ) : (
-                      <UploadScreen images={images} onAddFiles={onAddFiles} onRemove={onRemove} onRun={onRunFiles} dragOver={dragOver} setDragOver={setDragOver} error={error} screenLimit={screenLimit} />
-                    )}
-                  </div>
+                  <UrlScreen url={urlInput} setUrl={setUrlInput} targetKeywords={targetKeywords} setTargetKeywords={setTargetKeywords} onRun={onRunUrl} error={error} navLimit={navLimit} />
                 </section>
 
                 <details className="audit-advanced">
