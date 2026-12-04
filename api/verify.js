@@ -67,6 +67,13 @@ export default async function handler(req, res) {
     }
 
     const purpose = requestedPurpose === "reset" ? "reset" : "signup";
+    if (purpose === "signup") {
+      const db = requireDb(res);
+      if (!db) return;
+      const { data: existing, error } = await db.from("accounts").select("id").eq("email", cleanEmail).maybeSingle();
+      if (error) return res.status(503).json({ error: "Unable to check registration. Please try again." });
+      if (existing) return res.status(409).json({ code: "ACCOUNT_EXISTS", error: "An account with this email already exists — log in instead." });
+    }
     const generated = String(crypto.randomInt(100000, 1000000)); // 6 digits
     const expires = Date.now() + CODE_TTL_MS;
     const issued = `${cleanEmail}.${purpose}.${generated}.${expires}`;
