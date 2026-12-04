@@ -138,7 +138,7 @@ export default function SupportChat({ C, user, report, source }) {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
-          max_tokens: 900,
+          max_tokens: 700,
           messages: [
             { role: "user", content: [{ type: "text", text: `${SUPPORT_CONTEXT}\n\n${buildReportBrief(report, source)}\n\nConversation so far:\n${next.map((m) => `${m.role === "user" ? "User" : "Agent"}: ${m.content}`).join("\n")}\n\nReply as the agent to the last user message.` }] },
           ],
