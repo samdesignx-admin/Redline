@@ -4197,9 +4197,7 @@ Use BLOCKED if the screenshot is an Access Denied, permission denied, WAF, bot-d
       // An unmapped screenshot remains useful as page context only.
       setVisualEvidence(mappedEvidence);
       setReportTheme({ ...REPORT_THEME_FALLBACK });
-      setRawReport(text);
-      setReport(parsed);
-      setSource(which === "url" ? { mode: "url", url: urlInput.trim() } : { mode: "files", url: "" });
+      if (!user) throw new Error("Please sign in to save your audit.");
 
       if (user) {
         try {
@@ -4224,10 +4222,13 @@ Use BLOCKED if the screenshot is an Access Denied, permission denied, WAF, bot-d
           if (typeof saved.used === "number") setAuditsUsed(saved.used);
           if (typeof saved.paid === "number") setPaidAudits(saved.paid);
         } catch (saveErr) {
-          // The report is already on screen; saving is best-effort.
           setHistorySaved(false);
+          throw new Error(saveErr?.message || "Unable to save the audit. Please retry.");
         }
       }
+      setRawReport(text);
+      setReport(parsed);
+      setSource(which === "url" ? { mode: "url", url: urlInput.trim() } : { mode: "files", url: "" });
     } catch (e) {
       const msg = e && e.message;
       if (msg === "CANCELLED") {
