@@ -4197,6 +4197,7 @@ Use BLOCKED if the screenshot is an Access Denied, permission denied, WAF, bot-d
           });
           setHistorySaved(true);
           if (typeof saved.used === "number") setAuditsUsed(saved.used);
+          if (typeof saved.paid === "number") setPaidAudits(saved.paid);
         } catch (saveErr) {
           // The report is already on screen; saving is best-effort.
           setHistorySaved(false);
@@ -4939,65 +4940,10 @@ Use BLOCKED if the screenshot is an Access Denied, permission denied, WAF, bot-d
                 </details>
 
                 {user && (
-                  <details className="audit-credit-widget" aria-label="Audit credits and purchases">
-                    <summary className="audit-credit-widget__top">
-                      <span className="audit-credit-widget__identity">
-                        <span className="audit-credit-widget__icon"><FileText size={18} /></span>
-                        <span>
-                          <span className="audit-credit-widget__eyebrow">AUDIT CREDITS</span>
-                          <span className="audit-credit-widget__balance">
-                            {auditsUsed < AUDIT_QUOTA
-                              ? "Your free audit is available"
-                              : paidAudits > 0
-                                ? `${paidAudits} paid audit credit${paidAudits === 1 ? "" : "s"} available`
-                                : "No paid credits available"}
-                          </span>
-                        </span>
-                      </span>
-                      <span className="audit-credit-widget__toggle">
-                        {auditsUsed < AUDIT_QUOTA ? "View details" : "Buy credits"}
-                        <ChevronDown size={16} />
-                      </span>
-                    </summary>
-                    <div className="audit-credit-widget__body">
-                      {auditsUsed < AUDIT_QUOTA ? (
-                        <p style={{ fontSize: 12.5, color: "#4D7668", lineHeight: 1.6, margin: 0 }}>
-                          Your first completed audit is on us. After using it, you can buy additional audit credits for $5 each.
-                        </p>
-                      ) : (
-                        <div className="audit-credit-widget__buy">
-                        <div className="audit-credit-widget__quantity">
-                          <label htmlFor="audit-credit-quantity">Quantity</label>
-                          <select
-                            id="audit-credit-quantity"
-                            value={purchaseQuantity}
-                            onChange={(e) => setPurchaseQuantity(Number(e.target.value))}
-                            disabled={paymentLoading}
-                            aria-label="Number of audits to purchase"
-                          >
-                            {Array.from({ length: 20 }, (_, i) => i + 1).map((n) => (
-                              <option key={n} value={n}>{n}</option>
-                            ))}
-                          </select>
-                        </div>
-                        <div className="audit-credit-widget__price">
-                          <span>$5.00 <small>/ credit</small></span>
-                          <strong>${(purchaseQuantity * BETA_AUDIT_PRICE_USD).toFixed(2)} <small>total</small></strong>
-                        </div>
-                        <button className="audit-credit-widget__button" onClick={() => buyAudit(purchaseQuantity)} disabled={paymentLoading}>
-                          {paymentLoading ? <><Loader2 size={16} className="audit-credit-widget__spinner" /> Opening checkout…</> : <>Buy {purchaseQuantity} audit credit{purchaseQuantity === 1 ? "" : "s"} <ArrowRight size={16} /></>}
-                        </button>
-                        <div className="audit-credit-widget__note">Beta pricing · Pay once, use anytime</div>
-                        <div className="audit-credit-widget__note" style={{ lineHeight: 1.6 }}>
-                          Unused purchased credits are generally eligible for a full refund request within 14 days. Creem handles checkout, taxes and payment receipts as merchant of record.
-                          <button type="button" onClick={() => setLegalPage("refunds")} style={{ background: "none", border: "none", font: "inherit", fontWeight: 750, textDecoration: "underline", color: "#155F4C", cursor: "pointer", marginLeft: 4 }}>Refund Policy</button>
-                          <span> · </span>
-                          <button type="button" onClick={() => setLegalPage("terms")} style={{ background: "none", border: "none", font: "inherit", fontWeight: 750, textDecoration: "underline", color: "#155F4C", cursor: "pointer" }}>Terms</button>
-                        </div>
-                      </div>
-                      )}
-                    </div>
-                  </details>
+                  <details className="audit-credit-widget" aria-label="Monthly audit allowance">
+<summary className="audit-credit-widget__top"><span className="audit-credit-widget__identity"><span className="audit-credit-widget__icon"><FileText size={18} /></span><span><span className="audit-credit-widget__eyebrow">FREE BETA</span><span className="audit-credit-widget__balance">{Math.max(0, AUDIT_QUOTA - auditsUsed)} of 3 free audits remaining this month</span></span></span><ChevronDown size={16} /></summary>
+<div className="audit-credit-widget__body"><p>Your allowance renews automatically each calendar month (UTC). Failed or cancelled audits do not use credits.</p>{paidAudits > 0 && <p>{paidAudits} additional existing credits available.</p>}</div>
+</details>
                 )}
 
                 <div style={{ display: "flex", justifyContent: "center", gap: 18, marginTop: 22, flexWrap: "wrap" }}>
