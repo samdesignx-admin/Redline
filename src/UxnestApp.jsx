@@ -4932,7 +4932,7 @@ Use BLOCKED if the screenshot is an Access Denied, permission denied, WAF, bot-d
         ) : page === "help" ? (
           <HelpPage getToken={getToken} user={user} onLogin={() => requireLogin("billing")} onClose={() => setPage("landing")} />
         ) : page === "landing" && !analyzing ? (
-          <LandingPage onStart={(value) => { setMode("url"); setReport(null); setError(null); if (typeof value === "string") { setAuditTitle(""); setTargetKeywords(""); onRunUrl(value); } else { document.getElementById("uxnest-hero-title")?.scrollIntoView({behavior:"smooth"}); } }} onOpenLegal={setLegalPage} isLoggedIn={!!user} auditError={error} auditsUsed={auditsUsed} paidAudits={paidAudits} />
+          <LandingPage onStart={(value) => { setMode("url"); setReport(null); setError(null); if (typeof value === "string") { setAuditTitle(""); setTargetKeywords(""); onRunUrl(value); } else { document.getElementById("uxnest-hero-title")?.scrollIntoView({behavior:"smooth"}); } }} onOpenLegal={setLegalPage} isLoggedIn={!!user} auditError={error} auditsUsed={auditsUsed} paidAudits={user?.email?.toLowerCase() === "samdesignx@gmail.com" ? paidAudits : 0} />
         ) : page === "admin" ? (
           <AdminPage C={C} onExit={() => setPage("landing")} />
         ) : page === "dashboard" && !analyzing ? (
@@ -4977,8 +4977,8 @@ Use BLOCKED if the screenshot is an Access Denied, permission denied, WAF, bot-d
 
                 {user && (
                   <details className="audit-credit-widget" aria-label="Monthly audit allowance">
-<summary className="audit-credit-widget__top"><span className="audit-credit-widget__identity"><span className="audit-credit-widget__icon"><FileText size={18} /></span><span><span className="audit-credit-widget__eyebrow">FREE BETA</span><span className="audit-credit-widget__balance">{Math.max(0, AUDIT_QUOTA - auditsUsed)} of 3 free audits remaining this month{paidAudits > 0 ? ` · ${paidAudits} extra credits` : ""}</span></span></span><ChevronDown size={16} /></summary>
-<div className="audit-credit-widget__body"><p>Your allowance renews automatically each calendar month (UTC). Failed or cancelled audits do not use credits.</p>{paidAudits > 0 && <p>{paidAudits} additional existing credits available.</p>}</div>
+<summary className="audit-credit-widget__top"><span className="audit-credit-widget__identity"><span className="audit-credit-widget__icon"><FileText size={18} /></span><span><span className="audit-credit-widget__eyebrow">FREE BETA</span><span className="audit-credit-widget__balance">{Math.max(0, AUDIT_QUOTA - auditsUsed)} of 3 free audits remaining this month{user?.email?.toLowerCase() === "samdesignx@gmail.com" && paidAudits > 0 ? ` · ${paidAudits} extra credits` : ""}</span></span></span><ChevronDown size={16} /></summary>
+<div className="audit-credit-widget__body"><p>Your allowance renews automatically each calendar month (UTC). Failed or cancelled audits do not use credits.</p>{user?.email?.toLowerCase() === "samdesignx@gmail.com" && paidAudits > 0 && <p>{paidAudits} additional testing credits available.</p>}</div>
 </details>
                 )}
 
