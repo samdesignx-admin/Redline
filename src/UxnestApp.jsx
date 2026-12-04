@@ -2879,14 +2879,10 @@ function DeckViewer({ report, source, auditedPages = [], auditScreenshot = null,
   return (
     <div style={{ position: "fixed", inset: 0, background: theme.coverStart, zIndex: 100, overflowY: "auto", WebkitOverflowScrolling: "touch" }}>
       <div style={{ position: "sticky", top: 0, zIndex: 5, display: "flex", justifyContent: "space-between", alignItems: "center", padding: "10px 14px", background: theme.coverStart, backdropFilter: "blur(4px)" }}>
-        <span style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 11, letterSpacing: 1, color: "#E8F0ED" }}>BRAND-ADAPTIVE · {theme.personality || "corporate"} · {theme.confidence === "image" ? "STYLE EXTRACTED FROM AUDITED SCREEN" : "UXNEST FALLBACK"} · PINCH OR ROTATE TO ZOOM</span>
-        <div style={{ display: "flex", gap: 8 }}>
-          <button onClick={onTryPrint} style={{ background: C.now, color: C.dark, borderRadius: 999, border: "none", borderRadius: 8, padding: "7px 12px", fontSize: 12, fontWeight: 600, cursor: "pointer" }}>
-            Print / Save PDF
-          </button>
-          <button onClick={onClose} style={{ background: "transparent", color: "#D8CBB6", border: "1px solid #6B5D4D", borderRadius: 8, padding: "7px 12px", fontSize: 12, cursor: "pointer" }}>
-            Close
-          </button>
+        <span style={{ fontSize: 14, fontWeight: 700, color: "#FFFFFF", whiteSpace: "nowrap" }}>Audit report</span>
+        <div style={{ display: "flex", gap: 8, flexShrink: 0 }}>
+          <button onClick={onTryPrint} style={{ background: C.now, color: C.dark, border: "none", borderRadius: 8, padding: "9px 12px", fontSize: 13, fontWeight: 700, whiteSpace: "nowrap", cursor: "pointer" }}>Save PDF</button>
+          <button onClick={onClose} aria-label="Close report" style={{ background: "transparent", color: "#FFFFFF", border: "1px solid #77988D", borderRadius: 8, padding: "9px 12px", fontSize: 13, whiteSpace: "nowrap", cursor: "pointer" }}>Close</button>
         </div>
       </div>
       <div style={{ width: exporting ? SLIDE_W : SLIDE_W * scale, margin: "10px auto 40px" }}>
