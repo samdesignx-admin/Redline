@@ -2992,10 +2992,10 @@ function LandingPage({ onStart, onOpenLegal, isLoggedIn }) {
         <div style={{ position: "absolute", width: 350, height: 350, borderRadius: "50%", right: "-140px", top: "-160px", background: "radial-gradient(circle, rgba(29,197,133,.14), transparent 70%)", pointerEvents: "none" }} />
         <div style={{ position: "relative", maxWidth: 820, margin: "0 auto", padding: "0 22px", textAlign: "center" }}>
           <div style={{ display: "inline-flex", alignItems: "center", gap: 7, background: "rgba(44,207,139,.12)", border: "1px solid rgba(124,230,177,.28)", borderRadius: 999, padding: "8px 13px", color: "#9FEBC2", fontSize: 11, fontWeight: 850, letterSpacing: 1.15, marginBottom: 22 }}>
-            <Sparkles size={15} strokeWidth={2} /> AI-POWERED UX INTELLIGENCE
+            <Sparkles size={15} strokeWidth={2} /> FREE BETA · NOW OPEN
           </div>
           <h1 id="uxnest-hero-title" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif", fontWeight: 850, fontSize: "clamp(34px, 6.5vw, 56px)", color: "#FFFFFF", margin: "0 auto 16px", maxWidth: 750, lineHeight: 1.1, letterSpacing: "-1.5px" }}>
-            Audit your website. Improve your UX.
+            Get 3 free website audits every month.
           </h1>
           <p style={{ color: "#C7E4D8", fontSize: "clamp(15px, 2.3vw, 17px)", lineHeight: 1.7, margin: "0 auto 25px", maxWidth: 640 }}>
             Uncover usability friction, design issues, accessibility concerns, conversion opportunities, and SEO signals when verifiable.
@@ -3006,7 +3006,7 @@ function LandingPage({ onStart, onOpenLegal, isLoggedIn }) {
             <button type="submit" style={{ flex: "1 0 auto", background: "#118B62", color: "#FFFFFF", border: "none", borderRadius: 10, padding: "14px 20px", fontSize: 15, fontWeight: 800, cursor: "pointer" }}>Start free audit <ArrowRight size={16} style={{verticalAlign:"middle"}} /></button>
           </form>
           <p style={{ color: "#B6D8C9", fontSize: 12.5, lineHeight: 1.7, margin: "15px auto 0" }}>
-            3 free audits every month · No credit card required
+            No credit card required · No subscription · Free during beta
           </p>
           <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 10, marginTop: 25 }}>
             {["Website UX", "SEO insights", "PDF reports"].map((item) => (
