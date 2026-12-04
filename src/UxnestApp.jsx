@@ -2981,7 +2981,7 @@ function SectionKicker({ children, onDark }) {
   return <div style={{ fontFamily: "'Plus Jakarta Sans', sans-serif", fontWeight: 800, fontSize: 12.5, letterSpacing: 2, color: onDark ? C.now : C.gold, marginBottom: 14, textTransform: "uppercase" }}>{children}</div>;
 }
 
-function LandingPage({ onStart, onOpenLegal, isLoggedIn }) {
+function LandingPage({ onStart, onOpenLegal, isLoggedIn, auditError }) {
   const [homeUrl, setHomeUrl] = useState("");
   const h2 = { fontFamily: "'Plus Jakarta Sans', sans-serif", fontWeight: 800, fontSize: 34, letterSpacing: -0.8, color: C.text, margin: "0 0 10px 0", lineHeight: 1.2 };
   const sect = { padding: "44px 0", textAlign: "center" };
@@ -3005,6 +3005,7 @@ function LandingPage({ onStart, onOpenLegal, isLoggedIn }) {
             <input aria-label="Website URL" required value={homeUrl} onChange={(e) => setHomeUrl(e.target.value)} placeholder="Enter your website URL" inputMode="url" autoComplete="url" style={{ flex: "1 1 230px", minWidth: 0, border: "none", borderRadius: 10, padding: "14px 12px", fontSize: 16, color: "#143D30", background: "#F4FAF6" }} />
             <button type="submit" style={{ flex: "1 0 auto", background: "#118B62", color: "#FFFFFF", border: "none", borderRadius: 10, padding: "14px 20px", fontSize: 15, fontWeight: 800, cursor: "pointer" }}>Start free audit <ArrowRight size={16} style={{verticalAlign:"middle"}} /></button>
           </form>
+          {auditError && <p role="alert" style={{color:"#FFD6C9",fontSize:13}}>{auditError}</p>}
           <p style={{ color: "#B6D8C9", fontSize: 12.5, lineHeight: 1.7, margin: "15px auto 0" }}>
             No credit card required · No subscription · Free during beta
           </p>
@@ -4257,7 +4258,7 @@ Use BLOCKED if the screenshot is an Access Denied, permission denied, WAF, bot-d
     setShowDisclaimer(false);
     const which = pendingRunRef.current;
     pendingRunRef.current = null;
-    if (which) performRun(which);
+    if (which) { setPage("audit"); performRun(which); }
   };
 
   const refreshQuota = async () => {
@@ -4276,9 +4277,9 @@ Use BLOCKED if the screenshot is an Access Denied, permission denied, WAF, bot-d
     if (!(await refreshQuota())) return;
     startRun("files");
   };
-  const onRunUrl = async () => {
+  const onRunUrl = async (value) => {
     setError(null);
-    let v = urlInput.trim();
+    let v = (typeof value === "string" ? value : urlInput).trim();
     if (!v) return;
     if (!/^https?:\/\//i.test(v)) {
       v = `https://${v}`;
@@ -4291,7 +4292,7 @@ Use BLOCKED if the screenshot is an Access Denied, permission denied, WAF, bot-d
       setError("That doesn't look like a valid website address — try something like example.com");
       return;
     }
-    if (v !== urlInput.trim()) setUrlInput(v);
+    setUrlInput(v);
     if (!user) { requireLogin("runAudit"); return; }
     if (!(await refreshQuota())) return;
     startRun("url");
@@ -4331,8 +4332,8 @@ Use BLOCKED if the screenshot is an Access Denied, permission denied, WAF, bot-d
     const action = pendingAuthActionRef.current;
     pendingAuthActionRef.current = null;
     if (action === "runAudit") {
-      // Resume the audit the person was starting when we asked them to sign up.
-      setTimeout(() => startRun(mode === "url" ? "url" : "files"), 0);
+      // Verify the newly authenticated account before resuming.
+      if (await refreshQuota()) startRun("url");
       return;
     }
 
@@ -4923,7 +4924,7 @@ Use BLOCKED if the screenshot is an Access Denied, permission denied, WAF, bot-d
         ) : page === "help" ? (
           <HelpPage getToken={getToken} user={user} onLogin={() => requireLogin("billing")} onClose={() => setPage("landing")} />
         ) : page === "landing" && !analyzing ? (
-          <LandingPage onStart={(value) => { setMode("url"); if (typeof value === "string") setUrlInput(value); setReport(null); setError(null); setPage("audit"); }} onOpenLegal={setLegalPage} isLoggedIn={!!user} />
+          <LandingPage onStart={(value) => { setMode("url"); setReport(null); setError(null); if (typeof value === "string") { setAuditTitle(""); setTargetKeywords(""); onRunUrl(value); } else { document.getElementById("uxnest-hero-title")?.scrollIntoView({behavior:"smooth"}); } }} onOpenLegal={setLegalPage} isLoggedIn={!!user} auditError={error} />
         ) : page === "admin" ? (
           <AdminPage C={C} onExit={() => setPage("landing")} />
         ) : page === "dashboard" && !analyzing ? (
