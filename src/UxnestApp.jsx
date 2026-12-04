@@ -841,7 +841,11 @@ function AuthModal({ onClose, onAuth, reason, initialMode = "login" }) {
       body: JSON.stringify({ action: "send", email: targetEmail, purpose }),
     });
     const body = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(body.error || "Couldn't send the verification email.");
+    if (!r.ok) {
+      const err = new Error(body.error || "Couldn't send the verification email.");
+      err.code = body.code;
+      throw err;
+    }
     return body.token;
   };
 
@@ -975,6 +979,13 @@ function AuthModal({ onClose, onAuth, reason, initialMode = "login" }) {
           setResendIn(30);
           setStep("verify");
         } catch (err) {
+          if (err.code === "ACCOUNT_EXISTS") {
+            setMode("login");
+            setStep("form");
+            setPassword("");
+            setCode("");
+            setVerifyToken("");
+          }
           setError(err.message);
         }
         setLoading(false);
