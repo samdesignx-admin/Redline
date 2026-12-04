@@ -1,3 +1,4 @@
+import { requireDb, readSession } from "./_lib.js";
 // Vercel serverless function: proxies audit requests to the Anthropic API.
 //
 // IMPORTANT: model calls routinely take 20-60s. Vercel's default function
@@ -53,6 +54,15 @@ export default async function handler(req, res) {
   // Preview and support-chat calls are small and unauthenticated. Identify
   // them by their low token ceiling and rate limit them separately.
   const isPreview = Number((req.body || {}).max_tokens) <= 700;
+  if (!isPreview) {
+    const sess = readSession((req.body || {}).token);
+    if (!sess) return res.status(401).json({ error: "Please sign in to run a full audit." });
+    const db = requireDb(res); if (!db) return;
+    const { data, error } = await db.from("accounts").select("beta_month,beta_used,paid_audits").eq("id", sess.accountId).maybeSingle();
+    if (error || !data) return res.status(503).json({ error: "Unable to verify audit allowance." });
+    const used = data.beta_month === new Date().toISOString().slice(0,7)+"-01" ? data.beta_used : 0;
+    if (used >= 3 && (data.paid_audits || 0) <= 0) return res.status(429).json({ error: "Your monthly audit allowance has been used.", code: "AUDIT_PAYMENT_REQUIRED" });
+  }
   if (isPreview) {
     const now = Date.now();
     const entry = previewHits.get(ip) || { count: 0, start: now };
