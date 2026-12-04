@@ -76,7 +76,7 @@ export function publicAccount(row) {
     name: row.name || "",
     company: row.company || "",
     plan: row.plan || "free",
-    auditsUsed: row.audits_used || 0,
+    auditsUsed: row.beta_month === new Date().toISOString().slice(0,7)+"-01" ? row.beta_used || 0 : 0,
     paidAudits: row.paid_audits || 0,
     emailVerified: !!row.email_verified,
   };
