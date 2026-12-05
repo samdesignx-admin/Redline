@@ -3968,7 +3968,7 @@ export default function UxnestApp() {
         response = await fetch("/api/fetch-url", {
           method: "POST",
           headers: { "content-type": "application/json" },
-          body: JSON.stringify({ url: cleanUrl, navLimit, targetKeywords }),
+          body: JSON.stringify({ url: cleanUrl, navLimit, targetKeywords, token: getToken() }),
         });
         if ([502, 503, 504].includes(response.status)) throw new Error("HTTP " + response.status);
         evidence = await response.json();
