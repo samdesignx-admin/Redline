@@ -5046,7 +5046,7 @@ Use BLOCKED if the screenshot is an Access Denied, permission denied, WAF, bot-d
       {showDeck && report && (
         <DeckViewer report={report} source={source} auditedPages={auditedPages} auditScreenshot={auditScreenshot} auditScreenshots={auditScreenshots} visualEvidence={visualEvidence} theme={reportTheme} onClose={() => setShowDeck(false)} onTryPrint={tryExportDeck} exporting={exporting} />
       )}
-      <SupportChat C={C} user={user} report={report} source={source} />
+      <SupportChat C={C} user={user} report={report} source={source} getToken={getToken} />
       <PrintableReport report={report} source={source} auditedPages={auditedPages} auditScreenshot={auditScreenshot} auditScreenshots={auditScreenshots} visualEvidence={visualEvidence} theme={reportTheme} />
     </div>
   );
