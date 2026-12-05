@@ -1,3 +1,4 @@
+import { requireDb, readSession } from "./_lib.js";
 import { lookup } from "node:dns/promises";
 import net from "node:net";
 
@@ -17,7 +18,7 @@ function isPrivateIp(address) {
     return a === 10 || a === 127 || a === 0 || (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) || a >= 224;
   }
   const v = String(address).toLowerCase();
-  return v === "::1" || v === "::" || v.startsWith("fc") || v.startsWith("fd") || v.startsWith("fe80");
+  return v.startsWith("::ffff:") || v.startsWith("fe") || v.startsWith("ff") || v === "::1" || v === "::" || v.startsWith("fc") || v.startsWith("fd") || v.startsWith("fe80");
 }
 
 async function assertPublicUrl(value) {
@@ -133,6 +134,7 @@ function isAccessBlockError(message) {
 async function directFetch(target) {
   let current = (await assertPublicUrl(target)).toString();
   for (let i = 0; i < 5; i++) {
+    current = (await assertPublicUrl(current)).toString();
     const controller = new AbortController(); const timer = setTimeout(() => controller.abort(), DIRECT_TIMEOUT_MS);
     let response;
     try { response = await fetch(current, { redirect: "manual", signal: controller.signal, headers: { "user-agent": "UXNest-AuditBot/1.0 (+https://uxnest.ai)", accept: "text/html,application/xhtml+xml" } }); }
@@ -442,7 +444,7 @@ async function fetchSeoInfrastructure(baseUrl) {
     const timer = setTimeout(() => controller.abort(), 8000);
     try {
       const response = await fetch(url, {
-        redirect: "follow",
+        redirect: "error",
         signal: controller.signal,
         headers: { "user-agent": "UXNest-AuditBot/1.0 (+https://uxnest.ai)", accept },
       });
@@ -506,6 +508,12 @@ function dossier(pages, infrastructure = null, targetKeywords = []) {
 }
 export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed" });
+  const sess = readSession(req.body?.token);
+  if (!sess) return res.status(401).json({error:"Sign in to audit a website."});
+  const db = requireDb(res); if (!db) return;
+  const {data: account,error: quotaError} = await db.from("accounts").select("beta_month,beta_used,paid_audits").eq("id",sess.accountId).maybeSingle();
+  if (quotaError || !account) return res.status(503).json({error:"Unable to verify audit allowance."});
+  if (account.beta_month === new Date().toISOString().slice(0,7)+"-01" && account.beta_used >= 3 && !(account.paid_audits > 0)) return res.status(429).json({error:"Monthly audit allowance used."});
   const rawUrl = String(req.body?.url || "").trim(); if (!rawUrl) return res.status(400).json({ error: "A URL is required." });
   try {
     const normalized = (await assertPublicUrl(rawUrl)).toString();
