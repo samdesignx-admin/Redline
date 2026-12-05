@@ -1,6 +1,7 @@
 // Account endpoints: signup, login, session restore, Google sign-in.
 // Passwords are hashed server-side with scrypt; the browser never sees a hash.
 
+import crypto from "crypto";
 import {
   requireDb, hashPassword, verifyPassword, issueSession, readSession,
   cleanEmail, isEmail, publicAccount,
@@ -34,9 +35,17 @@ export default async function handler(req, res) {
     /* ---------------- Sign up ---------------- */
     if (action === "signup") {
       const email = cleanEmail(req.body.email);
-      const { password, name, company, mobile, emailVerified } = req.body;
+      const { password, name, company, mobile, verificationToken, verificationCode } = req.body;
       if (!isEmail(email)) { res.status(400).json({ error: "Enter a valid email address." }); return; }
       if (!password || String(password).length < 6) { res.status(400).json({ error: "Password must be at least 6 characters." }); return; }
+
+      const secret = process.env.VERIFY_SECRET;
+      const [purpose, expiry, signature, ...extra] = String(verificationToken || "").split(".");
+      const expires = Number(expiry);
+      const code = String(verificationCode || "").trim();
+      if (!secret || purpose !== "signup" || extra.length || !Number.isFinite(expires) || expires < Date.now() || expires > Date.now() + 600000 || !/^\d{6}$/.test(code) || !/^[a-f0-9]{64}$/.test(signature || "")) return res.status(400).json({error:"Verify your email before signing up."});
+      const expected = crypto.createHmac("sha256", secret).update(`${email}.signup.${code}.${expires}`).digest("hex");
+      if (!crypto.timingSafeEqual(Buffer.from(expected), Buffer.from(signature))) return res.status(400).json({error:"Invalid verification code."});
 
       const { data: existing } = await db.from("accounts").select("id").eq("email", email).maybeSingle();
       if (existing) { res.status(409).json({ error: "An account with this email already exists — log in instead." }); return; }
@@ -47,7 +56,7 @@ export default async function handler(req, res) {
         company: (company || "").trim(),
         mobile: (mobile || "").trim(),
         password_hash: hashPassword(password),
-        email_verified: !!emailVerified,
+        email_verified: true,
         last_login_at: new Date().toISOString(),
       }).select().single();
       if (error) throw error;
@@ -82,12 +91,12 @@ export default async function handler(req, res) {
       if (!r.ok) { res.status(401).json({ error: "Google sign-in could not be verified." }); return; }
       const info = await r.json();
       const expectedAud = process.env.GOOGLE_CLIENT_ID;
-      if (expectedAud && info.aud !== expectedAud) {
+      if (!expectedAud || info.aud !== expectedAud) {
         res.status(401).json({ error: "Google sign-in was issued for a different application." });
         return;
       }
       const email = cleanEmail(info.email);
-      if (!isEmail(email) || info.email_verified === "false") {
+      if (!isEmail(email) || !(info.email_verified === "true" || info.email_verified === true)) {
         res.status(401).json({ error: "Google did not return a verified email address." });
         return;
       }
