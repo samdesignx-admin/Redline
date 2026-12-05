@@ -2,6 +2,15 @@ import { requireDb, readSession } from "./_lib.js";
 import { lookup } from "node:dns/promises";
 import net from "node:net";
 
+
+async function persistentLimit(res, bucket, limit, seconds) {
+  const db = requireDb(res); if (!db) return false;
+  const {data,error} = await db.rpc("uxnest_rate_hit",{p_bucket:bucket,p_limit:limit,p_seconds:seconds});
+  if (error) {res.status(503).json({error:"Unable to verify request limits. Try again shortly."}); return false;}
+  if (data !== true) {res.status(429).json({error:"Too many requests. Please try again later."}); return false;}
+  return true;
+}
+
 export const maxDuration = 120;
 
 const MAX_HTML_BYTES = 1_500_000;
@@ -510,6 +519,7 @@ export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed" });
   const sess = readSession(req.body?.token);
   if (!sess) return res.status(401).json({error:"Sign in to audit a website."});
+  if (!(await persistentLimit(res,"fetch:"+sess.accountId,15,3600))) return;
   const db = requireDb(res); if (!db) return;
   const {data: account,error: quotaError} = await db.from("accounts").select("beta_month,beta_used,paid_audits").eq("id",sess.accountId).maybeSingle();
   if (quotaError || !account) return res.status(503).json({error:"Unable to verify audit allowance."});
