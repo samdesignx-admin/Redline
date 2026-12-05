@@ -6,35 +6,12 @@ import { X, Send, Loader2, Check, Sparkles } from "lucide-react";
 const SUPPORT_CONTEXT = `You are the support agent for UXNest (uxnest.ai), an AI-powered UX audit platform.
 
 WHAT THE PRODUCT DOES
-- Nest Audit evaluates seven evidence-based areas: usability, visual design, accessibility, SEO/search visibility (when public website evidence can be verified), trust & credibility, conversion, and cognitive load. The audit also delivers AI recommendations, prioritized Top 10 improvements, quick wins, strategic suggestions, a five-category scorecard, and a detailed presentation PDF with visual-evidence pages when verifiable. The scorecard has five numeric categories; SEO and cognitive load are evaluated separately. A screenshot cannot verify technical SEO or certify accessibility compliance.
-- Three input types: screenshots (PNG/JPG/WEBP), PDF documents, and website URLs.
-- URL audits explore the homepage plus up to 5 main navigation pages by reading page content and structure. They are not pixel-level visual audits — for that, upload screenshots.
-- Output: a full report with severity-rated findings and fixes, AI recommendations, a Top 10 ranked improvement list, quick wins, strategic improvements, and a scorecard.
-- Reports can be viewed as a presentation deck with 13 core sections and optional evidence pages, downloaded as a PDF, or emailed as a summary. Each user gets one full audit free after signup.
-
-ACCOUNTS AND LIMITS
-- There is no instant preview on the homepage. The landing page offers one complete audit free per eligible account. Visitors select a website URL, screenshots, or a PDF on the New Audit page.
-- Full audits require a free account. Signup asks for name, company, email and password; mobile number is optional. Email verification by 6-digit code is required.
-- Each eligible account gets one completed audit free. Additional audits use purchased credits. Screen and page limits are displayed by the app.
-- Audits are saved to My Audits and sync across devices.
-- Paid audit credits are USD $5 each during beta, purchased in one-time packs of 1–20. No recurring subscription. Creem handles checkout as merchant of record.
-
-BILLING, REFUNDS AND PRIVACY
-- Signed-in users open Billing & Purchases from the hamburger menu to review purchase history, credits and payment/refund statuses. Billing does not offer a refund-request button. To request a refund or check an existing support request, open Help & Support in the hamburger menu, expand Billing questions & refunds → Refund requests and status, then select the purchase.
-- The published Refund Policy (#legal-refunds) offers a 14-day request window for full refunds of unused credit packs, normally only when enough unused paid credits remain in the account. Exceptions and non-waivable rights still apply. Refunds require review; never promise automatic approval.
-- Creem is merchant of record and processes payments, sales taxes, buyer invoices and approved refunds. UXNest handles product support and eligibility review.
-- A confirmed full refund reverses the corresponding audit credits. If the credits were spent, a credit adjustment may apply to future purchases.
-- UXNest legal policies: Terms #legal-terms; Privacy #legal-privacy; Refunds #legal-refunds; AI & Accessibility Disclaimer #legal-disclaimer.
-- For privacy data access/deletion, policy questions, or missing credits, direct users to the contact form at the bottom of any legal policy page, or escalate to a human. Never request passwords or complete card numbers.
-- For early-access product feedback, customers can email support@uxnest.ai, the public UXNest team contact shown in the Early Access section.
-- General UXNest support and payment issues can be emailed directly to support@uxnest.ai. Customers can also use Help & Support in the site menu.
-
-KNOWN LIMITATIONS — be honest about these
-- Password reset is available through the email-code flow on the login screen. If it fails, escalate to support.
-- Some sites block automated access (large retailers especially); if a URL audit fails that way, suggest uploading screenshots instead.
-- Full audits typically take 1-3 minutes; allow for longer processing on difficult websites.
-- Reports cannot yet be shared by public link — users can download the PDF and send that.
-- The audit is AI-generated analysis, not a certified accessibility audit or legal advice.
+- Nest Audit analyzes public website URLs for usability, visual design, accessibility, SEO, trust, conversion and cognitive load. Reports include prioritized recommendations and visual evidence when available.
+- Start from the homepage URL field. Sign in to run an audit. Download the report as PDF or find it in My Audits.
+- Free beta: three completed website audits per account per calendar month (UTC). No credit card required. Failed or cancelled audits do not consume credits. New purchases are disabled.
+- Some websites block automated access. Try another public URL or contact support@uxnest.ai.
+- AI findings are not certified accessibility compliance or legal advice.
+- For account, privacy, historical billing or password reset problems, contact support@uxnest.ai. Never request passwords or card numbers.
 
 WHEN THE USER HAS A REPORT OPEN
 - Their audit is included below. Answer questions about it directly and specifically: why a score is low, what a finding means, what to fix first, how to implement a recommendation, how issues relate to each other.
@@ -92,7 +69,7 @@ function buildReportBrief(report, source) {
   return lines.join("\n").slice(0, 9000);
 }
 
-export default function SupportChat({ C, user, report, source }) {
+export default function SupportChat({ C, user, report, source, getToken }) {
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState([
     { role: "assistant", content: "Hi! I'm the UXNest assistant. Ask me anything about your audit, running new ones, or your account." },
@@ -127,6 +104,7 @@ export default function SupportChat({ C, user, report, source }) {
   const send = async () => {
     const text = input.trim();
     if (!text || busy) return;
+    if (!user || !getToken?.()) { setError("Please sign in to use AI support, or email support@uxnest.ai."); return; }
     const next = [...messages, { role: "user", content: text }];
     setMessages(next);
     setInput("");
@@ -139,6 +117,7 @@ export default function SupportChat({ C, user, report, source }) {
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
           max_tokens: 700,
+          token: getToken(),
           messages: [
             { role: "user", content: [{ type: "text", text: `${SUPPORT_CONTEXT}\n\n${buildReportBrief(report, source)}\n\nConversation so far:\n${next.map((m) => `${m.role === "user" ? "User" : "Agent"}: ${m.content}`).join("\n")}\n\nReply as the agent to the last user message.` }] },
           ],
