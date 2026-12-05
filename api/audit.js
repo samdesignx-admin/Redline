@@ -54,6 +54,8 @@ export default async function handler(req, res) {
   // Preview and support-chat calls are small and unauthenticated. Identify
   // them by their low token ceiling and rate limit them separately.
   const isPreview = Number((req.body || {}).max_tokens) <= 700;
+  const session = readSession(req.body?.token);
+  if (!session) return res.status(401).json({error:"Please sign in to use AI services."});
   if (!isPreview) {
     const sess = readSession((req.body || {}).token);
     if (!sess) return res.status(401).json({ error: "Please sign in to run a full audit." });
@@ -83,11 +85,12 @@ export default async function handler(req, res) {
     return;
   }
   const body = {
-    model: typeof model === "string" ? model : "claude-sonnet-5-5",
+    model: "claude-sonnet-5-5",
     max_tokens: Math.min(Number(max_tokens) || 1000, 4096),
     messages,
   };
-  if (Array.isArray(tools)) body.tools = tools;
+  if (!isPreview && Array.isArray(tools)) body.tools = tools;
+  if (JSON.stringify(messages).length > (isPreview ? 30000 : 12000000)) return res.status(413).json({error:"Request is too large."});
 
   // Keep a safety margin below Vercel's 60s function ceiling. Without an
   // explicit timeout, Vercel can terminate the function at the platform
