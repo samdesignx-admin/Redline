@@ -1552,7 +1552,7 @@ function UrlScreen({ url, setUrl, targetKeywords, setTargetKeywords, onRun, erro
           <Sparkles size={19} strokeWidth={2.2} /> Analyze this website <ArrowRight size={18} />
         </button>
         <p style={{ fontSize: 11.5, color: "#537369", lineHeight: 1.55, margin: "12px 0 0" }}>
-          Reviews public website content, structure and up to {navLimit} navigation pages. For visual-only designs, choose Screenshots & PDF.
+          Reviews public website content, structure and up to {navLimit} navigation pages. 
         </p>
       </div>
       <details className="audit-extra-options">
@@ -2989,7 +2989,7 @@ function SectionKicker({ children, onDark }) {
   return <div style={{ fontFamily: "'Plus Jakarta Sans', sans-serif", fontWeight: 800, fontSize: 12.5, letterSpacing: 2, color: onDark ? C.now : C.gold, marginBottom: 14, textTransform: "uppercase" }}>{children}</div>;
 }
 
-function LandingPage({ onStart, onOpenLegal, isLoggedIn, auditError, auditsUsed, paidAudits }) {
+function LandingPage({ onStart, onOpenLegal, isLoggedIn, auditError, auditsUsed, paidAudits, auditTitle, setAuditTitle, targetKeywords, setTargetKeywords }) {
   const [homeUrl, setHomeUrl] = useState("");
   const h2 = { fontFamily: "'Plus Jakarta Sans', sans-serif", fontWeight: 800, fontSize: 34, letterSpacing: -0.8, color: C.text, margin: "0 0 10px 0", lineHeight: 1.2 };
   const sect = { padding: "44px 0", textAlign: "center" };
@@ -3010,9 +3010,10 @@ function LandingPage({ onStart, onOpenLegal, isLoggedIn, auditError, auditsUsed,
             Nest Audit turns evidence into prioritized recommendations and shareable reports.
           </p>
           <form onSubmit={(e) => { e.preventDefault(); if (homeUrl.trim()) onStart(homeUrl.trim()); }} style={{ display: "flex", flexWrap: "wrap", gap: 10, maxWidth: 620, margin: "0 auto", padding: 8, background: "#FFFFFF", borderRadius: 16 }}>
-            <input aria-label="Website URL" required value={homeUrl} onChange={(e) => setHomeUrl(e.target.value)} placeholder="Enter your website URL" inputMode="url" autoComplete="url" style={{ flex: "1 1 230px", minWidth: 0, border: "none", borderRadius: 10, padding: "14px 12px", fontSize: 16, color: "#143D30", background: "#F4FAF6" }} />
+            <input id="uxnest-home-url" aria-label="Website URL" required value={homeUrl} onChange={(e) => setHomeUrl(e.target.value)} placeholder="Enter your website URL" inputMode="url" autoComplete="url" style={{ flex: "1 1 230px", minWidth: 0, border: "none", borderRadius: 10, padding: "14px 12px", fontSize: 16, color: "#143D30", background: "#F4FAF6" }} />
             <button type="submit" style={{ flex: "1 0 auto", background: "#118B62", color: "#FFFFFF", border: "none", borderRadius: 10, padding: "14px 20px", fontSize: 15, fontWeight: 800, cursor: "pointer" }}>Start free audit <ArrowRight size={16} style={{verticalAlign:"middle"}} /></button>
           </form>
+          <details style={{maxWidth:620,margin:"12px auto",textAlign:"left",color:"#FFFFFF"}}><summary style={{cursor:"pointer"}}>Advanced options (optional)</summary><div style={{display:"grid",gap:8,marginTop:10}}><label htmlFor="home-audit-title">Audit title</label><input id="home-audit-title" value={auditTitle} onChange={e=>setAuditTitle(e.target.value)} maxLength={80} style={{padding:10,borderRadius:8,border:"1px solid #B7D8C9",color:"#143D30"}}/><label htmlFor="home-audit-keywords">SEO keywords</label><input id="home-audit-keywords" value={targetKeywords} onChange={e=>setTargetKeywords(e.target.value)} maxLength={300} style={{padding:10,borderRadius:8,border:"1px solid #B7D8C9",color:"#143D30"}}/></div></details>
           {isLoggedIn && <div role="status" style={{margin:"14px auto 0",maxWidth:620,color:"#FFFFFF",fontSize:15,fontWeight:700}}> {Math.max(0, AUDIT_QUOTA - auditsUsed)} of 3 free audits remaining this month{paidAudits > 0 && <span style={{display:"block",fontSize:12,fontWeight:400,marginTop:4}}>{paidAudits} additional audit credits</span>}<span style={{display:"block",fontSize:12,fontWeight:400,marginTop:4}}>Renews on the first of each month (UTC)</span></div>}
           {auditError && <p role="alert" style={{color:"#FFD6C9",fontSize:13}}>{auditError}</p>}
           <p style={{ color: "#B6D8C9", fontSize: 12.5, lineHeight: 1.7, margin: "15px auto 0" }}>
@@ -4320,6 +4321,8 @@ Use BLOCKED if the screenshot is an Access Denied, permission denied, WAF, bot-d
     auditedPagesRef.current = [];
   }, []);
 
+  const goNewAudit = () => { if (analyzing) return; onReset(); setPage("landing"); setLegalPage(null); setMenuOpen(false); setLandingScrollTarget(null); setTimeout(()=>{const el=document.getElementById("uxnest-home-url"); el?.scrollIntoView({block:"center",behavior:"smooth"}); el?.focus({preventScroll:true});},100); };
+
   /* ---- auth ---- */
   const requireLogin = (action) => {
     pendingAuthActionRef.current = action;
@@ -4850,7 +4853,7 @@ Use BLOCKED if the screenshot is an Access Denied, permission denied, WAF, bot-d
           {/* Desktop nav — hidden on mobile via CSS class */}
           <nav className="nav-desktop" style={{ display: "flex", gap: 4, alignItems: "center" }}>
             {[...(report ? [["audit", "Report", FileText]] : []), ["myaudits", "My Audits", ClipboardList], ["dashboard", "Toolkit", Gauge]].map(([key, label, Icon]) => (
-              <button key={key} onClick={() => { setPage(key); setLegalPage(null); }} style={{ display: "flex", alignItems: "center", gap: 5, background: page === key && !legalPage ? C.goldSoft : "transparent", border: "none", color: page === key && !legalPage ? C.gold : C.muted, fontSize: 12.5, fontWeight: 600, borderRadius: 99, padding: "6px 11px", cursor: "pointer" }}>
+              <button key={key} onClick={() => { if(key === "audit") { goNewAudit(); return; } setPage(key); setLegalPage(null); }} style={{ display: "flex", alignItems: "center", gap: 5, background: page === key && !legalPage ? C.goldSoft : "transparent", border: "none", color: page === key && !legalPage ? C.gold : C.muted, fontSize: 12.5, fontWeight: 600, borderRadius: 99, padding: "6px 11px", cursor: "pointer" }}>
                 <Icon size={13} /> {label}
               </button>
             ))}
@@ -4867,7 +4870,7 @@ Use BLOCKED if the screenshot is an Access Denied, permission denied, WAF, bot-d
 
           {/* Mobile: New Audit pill + hamburger */}
           <div className="nav-mobile" style={{ display: "none", alignItems: "center", gap: 8 }}>
-            <button onClick={() => { onReset(); setPage("audit"); setLegalPage(null); setMenuOpen(false); }} style={{ display: "flex", alignItems: "center", gap: 5, background: C.now, color: C.dark, border: "none", fontSize: 12.5, fontWeight: 700, borderRadius: 999, padding: "8px 14px", cursor: "pointer" }}>
+            <button onClick={goNewAudit} style={{ display: "flex", alignItems: "center", gap: 5, background: C.now, color: C.dark, border: "none", fontSize: 12.5, fontWeight: 700, borderRadius: 999, padding: "8px 14px", cursor: "pointer" }}>
               <Zap size={13} /> New Audit
             </button>
             {page !== "admin" && <button type="button" onClick={() => setMenuOpen((o) => !o)} aria-label="Menu" aria-controls="uxnest-account-menu" aria-expanded={menuOpen} style={{ ...iconBtnStyle, width: 36, height: 36 }}>
@@ -4876,7 +4879,7 @@ Use BLOCKED if the screenshot is an Access Denied, permission denied, WAF, bot-d
           </div>
 
           {/* Desktop New Audit CTA */}
-          <button className="nav-desktop" onClick={() => { onReset(); setPage("audit"); setLegalPage(null); setMenuOpen(false); }} style={{ display: "flex", alignItems: "center", gap: 5, background: C.now, color: C.dark, border: "none", fontSize: 12.5, fontWeight: 700, borderRadius: 999, padding: "8px 16px", cursor: "pointer" }}>
+          <button className="nav-desktop" onClick={goNewAudit} style={{ display: "flex", alignItems: "center", gap: 5, background: C.now, color: C.dark, border: "none", fontSize: 12.5, fontWeight: 700, borderRadius: 999, padding: "8px 16px", cursor: "pointer" }}>
             <Zap size={13} /> New Audit
           </button>
           {page !== "admin" && (
@@ -4894,7 +4897,7 @@ Use BLOCKED if the screenshot is an Access Denied, permission denied, WAF, bot-d
           <nav id="uxnest-account-menu" aria-label="Account and help" className="nav-account-menu" style={{ width: "min(100%, 370px)", background: C.surface, border: `1px solid ${C.border}`, borderRadius: 14, overflow: "hidden", boxShadow: "0 10px 28px rgba(18,48,43,0.14)" }}>
             {[...(report ? [["audit", "Report", FileText]] : []), ["myaudits", "My Audits", ClipboardList], ["dashboard", "Toolkit", Gauge],
               ["help", "Help & Support", LifeBuoy]].map(([key, label, Icon]) => (
-              <button key={key} onClick={() => { setPage(key); setLegalPage(null); setMenuOpen(false); }} style={{ display: "flex", alignItems: "center", gap: 10, width: "100%", textAlign: "left", background: page === key && !legalPage ? C.goldSoft : "transparent", border: "none", borderBottom: `1px solid ${C.borderSoft}`, color: page === key && !legalPage ? C.gold : C.text, fontSize: 14, fontWeight: 600, padding: "14px 16px", cursor: "pointer" }}>
+              <button key={key} onClick={() => { if(key === "audit") { goNewAudit(); return; } setPage(key); setLegalPage(null); setMenuOpen(false); }} style={{ display: "flex", alignItems: "center", gap: 10, width: "100%", textAlign: "left", background: page === key && !legalPage ? C.goldSoft : "transparent", border: "none", borderBottom: `1px solid ${C.borderSoft}`, color: page === key && !legalPage ? C.gold : C.text, fontSize: 14, fontWeight: 600, padding: "14px 16px", cursor: "pointer" }}>
                 <Icon size={16} /> {label}
               </button>
             ))}
@@ -4932,65 +4935,16 @@ Use BLOCKED if the screenshot is an Access Denied, permission denied, WAF, bot-d
               </section>
         ) : page === "help" ? (
           <HelpPage getToken={getToken} user={user} onLogin={() => requireLogin("billing")} onClose={() => setPage("landing")} />
-        ) : page === "landing" && !analyzing ? (
-          <LandingPage onStart={(value) => { setMode("url"); setReport(null); setError(null); if (typeof value === "string") { setAuditTitle(""); setTargetKeywords(""); onRunUrl(value); } else { document.getElementById("uxnest-hero-title")?.scrollIntoView({behavior:"smooth"}); } }} onOpenLegal={setLegalPage} isLoggedIn={!!user} auditError={error} auditsUsed={auditsUsed} paidAudits={user?.email?.toLowerCase() === "samdesignx@gmail.com" ? paidAudits : 0} />
+        ) : (page === "landing" || (page === "audit" && !report)) && !analyzing ? (
+          <LandingPage auditTitle={auditTitle} setAuditTitle={setAuditTitle} targetKeywords={targetKeywords} setTargetKeywords={setTargetKeywords} onStart={(value) => { setMode("url"); setReport(null); setError(null); if (typeof value === "string") { onRunUrl(value); } else { document.getElementById("uxnest-hero-title")?.scrollIntoView({behavior:"smooth"}); } }} onOpenLegal={setLegalPage} isLoggedIn={!!user} auditError={error} auditsUsed={auditsUsed} paidAudits={user?.email?.toLowerCase() === "samdesignx@gmail.com" ? paidAudits : 0} />
         ) : page === "admin" ? (
           <AdminPage C={C} onExit={() => setPage("landing")} />
         ) : page === "dashboard" && !analyzing ? (
-          <DashboardPage onStartAudit={() => setPage("audit")} />
+          <DashboardPage onStartAudit={goNewAudit} />
         ) : page === "myaudits" && !analyzing ? (
-          <MyAuditsPage user={user} onOpenEntry={(e) => { openHistoryEntry(e); setPage("audit"); }} onNewAudit={() => setPage("audit")} onRequireLogin={requireLogin} />
+          <MyAuditsPage user={user} onOpenEntry={(e) => { openHistoryEntry(e); setPage("audit"); }} onNewAudit={goNewAudit} onRequireLogin={requireLogin} />
         ) : (
           <>
-            {!analyzing && !report && (
-              <div style={{ maxWidth: 640, margin: "0 auto" }}>
-                <header className="audit-launch-header">
-                  <div className="audit-launch-header__kicker"><Sparkles size={14} /> NEW AUDIT</div>
-                  <h1>Start your UX audit</h1>
-                  <p>Enter a public website URL to analyze its user experience and SEO.</p>
-                </header>
-
-                <section className="audit-source-card" aria-label="Start a new UX audit">
-                  <div className="audit-source-card__heading">
-                    <span>YOUR STARTING POINT</span>
-                    <strong>What would you like to review?</strong>
-                  </div>
-                  <UrlScreen url={urlInput} setUrl={setUrlInput} targetKeywords={targetKeywords} setTargetKeywords={setTargetKeywords} onRun={onRunUrl} error={error} navLimit={navLimit} />
-                </section>
-
-                <details className="audit-advanced">
-                  <summary>
-                    <span><FileText size={16} /> Add an audit title</span>
-                    <span>Optional <ChevronDown size={16} /></span>
-                  </summary>
-                  <div className="audit-advanced__content">
-                    <label htmlFor="uxnest-audit-title">Audit title</label>
-                    <input
-                      id="uxnest-audit-title"
-                      value={auditTitle}
-                      onChange={(e) => setAuditTitle(e.target.value)}
-                      placeholder="e.g. Homepage redesign or checkout flow"
-                      maxLength={80}
-                      style={inputStyle}
-                    />
-                  </div>
-                </details>
-
-                {user && (
-                  <details className="audit-credit-widget" aria-label="Monthly audit allowance">
-<summary className="audit-credit-widget__top"><span className="audit-credit-widget__identity"><span className="audit-credit-widget__icon"><FileText size={18} /></span><span><span className="audit-credit-widget__eyebrow">FREE BETA</span><span className="audit-credit-widget__balance">{Math.max(0, AUDIT_QUOTA - auditsUsed)} of 3 free audits remaining this month{user?.email?.toLowerCase() === "samdesignx@gmail.com" && paidAudits > 0 ? ` · ${paidAudits} extra credits` : ""}</span></span></span><ChevronDown size={16} /></summary>
-<div className="audit-credit-widget__body"><p>Your allowance renews automatically each calendar month (UTC). Failed or cancelled audits do not use credits.</p>{user?.email?.toLowerCase() === "samdesignx@gmail.com" && paidAudits > 0 && <p>{paidAudits} additional testing credits available.</p>}</div>
-</details>
-                )}
-
-                <div style={{ display: "flex", justifyContent: "center", gap: 18, marginTop: 22, flexWrap: "wrap" }}>
-                  {["Nielsen Heuristics", "WCAG", "Conversion", "Cognitive Load"].map((t) => (
-                    <span key={t} style={{ fontSize: 11.5, color: C.muted, fontFamily: "'IBM Plex Mono', monospace", letterSpacing: 0.3 }}>{t}</span>
-                  ))}
-                </div>
-              </div>
-            )}
-
             {analyzing && <LoadingScreen thumbs={images} progress={runProgress} onCancel={cancelRun} />}
 
             {!analyzing && report && (
@@ -5001,7 +4955,7 @@ Use BLOCKED if the screenshot is an Access Denied, permission denied, WAF, bot-d
                 auditedPages={auditedPages}
                 auditScreenshot={auditScreenshot}
                 visualEvidence={visualEvidence}
-                onReset={onReset}
+                onReset={goNewAudit}
                 isLoggedIn={!!user}
                 onRequireLogin={requireLogin}
                 onDownload={doDownloadPdf}
@@ -5022,6 +4976,7 @@ Use BLOCKED if the screenshot is an Access Denied, permission denied, WAF, bot-d
             setLandingScrollTarget(null);
             setLegalPage(null);
             setMenuOpen(false);
+            if (next === "audit") { goNewAudit(); return; }
             setPage(next);
             window.scrollTo(0, 0);
           }}
