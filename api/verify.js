@@ -180,6 +180,13 @@ export default async function handler(req, res) {
     return;
   }
 
+  if (action === "verify" || action === "reset") {
+    const ip = String(req.headers["x-forwarded-for"] || "unknown").split(",")[0].trim();
+    if (rateLimited("check-ip:" + ip, 30, 600000) || rateLimited("check-email:" + cleanEmail, 8, 600000)) {
+      return res.status(429).json({error:"Too many verification attempts. Please try again in 10 minutes."});
+    }
+  }
+
   // ---------- Check a code ----------
   if (action === "verify") {
     const parts = String(token || "").split(".");
