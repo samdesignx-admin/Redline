@@ -14,6 +14,15 @@
 import crypto from "crypto";
 import { requireDb, hashPassword, cleanEmail, isEmail } from "./_lib.js";
 
+
+async function persistentLimit(res, bucket, limit, seconds) {
+  const db = requireDb(res); if (!db) return false;
+  const {data,error} = await db.rpc("uxnest_rate_hit",{p_bucket:bucket,p_limit:limit,p_seconds:seconds});
+  if (error) {res.status(503).json({error:"Unable to verify request limits. Try again shortly."}); return false;}
+  if (data !== true) {res.status(429).json({error:"Too many requests. Please try again later."}); return false;}
+  return true;
+}
+
 export const maxDuration = 20;
 
 const CODE_TTL_MS = 10 * 60 * 1000; // 10 minutes
@@ -66,6 +75,8 @@ export default async function handler(req, res) {
       return;
     }
 
+    if (!(await persistentLimit(res,"otp-send:"+sign(cleanEmail,secret),5,3600))) return;
+    if (!(await persistentLimit(res,"otp-ip:"+sign(ip,secret),20,3600))) return;
     const purpose = requestedPurpose === "reset" ? "reset" : "signup";
     if (purpose === "signup") {
       const db = requireDb(res);
@@ -182,6 +193,8 @@ export default async function handler(req, res) {
 
   if (action === "verify" || action === "reset") {
     const ip = String(req.headers["x-forwarded-for"] || "unknown").split(",")[0].trim();
+    if (!(await persistentLimit(res,"otp-check:"+sign(cleanEmail,secret),8,600))) return;
+    if (!(await persistentLimit(res,"otp-check-ip:"+sign(ip,secret),30,600))) return;
     if (rateLimited("check-ip:" + ip, 30, 600000) || rateLimited("check-email:" + cleanEmail, 8, 600000)) {
       return res.status(429).json({error:"Too many verification attempts. Please try again in 10 minutes."});
     }
