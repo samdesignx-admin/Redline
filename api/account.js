@@ -7,6 +7,15 @@ import {
   cleanEmail, isEmail, publicAccount,
 } from "./_lib.js";
 
+
+async function persistentLimit(res, bucket, limit, seconds) {
+  const db = requireDb(res); if (!db) return false;
+  const {data,error} = await db.rpc("uxnest_rate_hit",{p_bucket:bucket,p_limit:limit,p_seconds:seconds});
+  if (error) {res.status(503).json({error:"Unable to verify request limits. Try again shortly."}); return false;}
+  if (data !== true) {res.status(429).json({error:"Too many requests. Please try again later."}); return false;}
+  return true;
+}
+
 export const maxDuration = 20;
 
 export default async function handler(req, res) {
@@ -40,6 +49,8 @@ export default async function handler(req, res) {
       if (!password || String(password).length < 6) { res.status(400).json({ error: "Password must be at least 6 characters." }); return; }
 
       const secret = process.env.VERIFY_SECRET;
+      if (!secret) return res.status(503).json({error:"Verification unavailable."});
+      if (!(await persistentLimit(res,"otp-check:"+crypto.createHmac("sha256",secret).update(email).digest("hex"),8,600))) return;
       const [purpose, expiry, signature, ...extra] = String(verificationToken || "").split(".");
       const expires = Number(expiry);
       const code = String(verificationCode || "").trim();
