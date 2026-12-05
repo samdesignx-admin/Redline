@@ -10,6 +10,15 @@ import { requireDb, readSession } from "./_lib.js";
 // line of defense (note: in-memory state resets per serverless instance, so
 // for real protection add Upstash Redis or similar before going public).
 
+
+async function persistentLimit(res, bucket, limit, seconds) {
+  const db = requireDb(res); if (!db) return false;
+  const {data,error} = await db.rpc("uxnest_rate_hit",{p_bucket:bucket,p_limit:limit,p_seconds:seconds});
+  if (error) {res.status(503).json({error:"Unable to verify request limits. Try again shortly."}); return false;}
+  if (data !== true) {res.status(429).json({error:"Too many requests. Please try again later."}); return false;}
+  return true;
+}
+
 export const maxDuration = 60;
 
 const WINDOW_MS = 60 * 60 * 1000; // 1 hour
@@ -56,6 +65,8 @@ export default async function handler(req, res) {
   const isPreview = Number((req.body || {}).max_tokens) <= 700;
   const session = readSession(req.body?.token);
   if (!session) return res.status(401).json({error:"Please sign in to use AI services."});
+  if (!(await persistentLimit(res, "ai:"+session.accountId, 100, 3600))) return;
+  if (isPreview && !(await persistentLimit(res,"support:"+session.accountId,30,3600))) return;
   if (!isPreview) {
     const sess = readSession((req.body || {}).token);
     if (!sess) return res.status(401).json({ error: "Please sign in to run a full audit." });
