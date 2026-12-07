@@ -12,7 +12,7 @@
 //                     (during testing Resend allows onboarding@resend.dev)
 
 import crypto from "crypto";
-import { requireDb, hashPassword, cleanEmail, isEmail } from "./_lib.js";
+import { requireDb, hashPassword, verifyPassword, cleanEmail, isEmail } from "./_lib.js";
 
 
 async function persistentLimit(res, bucket, limit, seconds) {
@@ -256,10 +256,14 @@ export default async function handler(req, res) {
     }
     const db = requireDb(res);
     if (!db) return;
-    const { data: account } = await db.from("accounts").select("id").eq("email", cleanEmail).maybeSingle();
+    const { data: account, error: lookupError } = await db.from("accounts").select("id,password_hash").eq("email", cleanEmail).maybeSingle();
+    if (lookupError) return res.status(503).json({error:"Unable to reset your password. Please try again."});
     if (!account) {
       res.status(404).json({ error: "No account exists with that email address." });
       return;
+    }
+    if (verifyPassword(newPassword, account.password_hash)) {
+      return res.status(400).json({code:"PASSWORD_REUSED",error:"Your new password must be different from your current password."});
     }
     const { error } = await db.from("accounts").update({
       password_hash: hashPassword(newPassword),
