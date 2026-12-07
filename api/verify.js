@@ -263,7 +263,7 @@ export default async function handler(req, res) {
       return;
     }
     if (verifyPassword(newPassword, account.password_hash)) {
-      return res.status(400).json({code:"PASSWORD_REUSED",error:"Your new password must be different from your current password."});
+      return res.status(400).json({code:"PASSWORD_REUSED",error:"Please choose a password you haven't used before."});
     }
     const { error } = await db.from("accounts").update({
       password_hash: hashPassword(newPassword),
