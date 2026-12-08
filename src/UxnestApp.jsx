@@ -4258,7 +4258,7 @@ Use BLOCKED if the screenshot is an Access Denied, permission denied, WAF, bot-d
       } else if (msg === "DEADLINE") {
         setError("The audit hit the 5-minute limit before producing anything usable. The service may be under heavy load — try again shortly, or reduce the number of screens per run.");
       } else if (e && e.code === "AUDIT_ENVIRONMENT_BLOCKED") {
-        setError("⚠️ Audit incomplete — this website blocked UXNest's audit environment. This does not mean the website is inaccessible to normal visitors, so we did not generate UX scores. Try again later, use a specific public page, or use another public website.");
+        setError("⚠️ Unable to analyze this website. It restricts automated access. Try a different public page or another website. No audit credit was used.");
       } else if (e && e.code === "AUDIT_INCOMPLETE") {
         setError(e.message || "The report was incomplete, so no audit credit was used. Try again or use another public website.");
       } else if (e && e.code === "AUDIT_INSUFFICIENT_EVIDENCE") {
