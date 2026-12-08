@@ -717,7 +717,7 @@ function DisclaimerModal({ onAccept, onCancel }) {
       </p>
       <label style={{ display: "flex", gap: 9, alignItems: "flex-start", fontSize: 13, color: C.text, marginBottom: 16, cursor: "pointer" }}>
         <input type="checkbox" checked={checked} onChange={(e) => setChecked(e.target.checked)} style={{ marginTop: 2 }} />
-        I understand this is AI-generated analysis and not certified or legal advice.
+        I understand this is AI-powered analysis and not certified or legal advice.
       </label>
       <div style={{ display: "flex", gap: 10 }}>
         <button onClick={onCancel} style={{ flex: 1, padding: "11px 0", borderRadius: 9, border: `1px solid ${C.border}`, background: "transparent", color: C.muted, fontSize: 13.5, cursor: "pointer" }}>
@@ -1377,7 +1377,7 @@ function Footer({ onOpenLegal, onNavigatePage, onNavigateSection, isLoggedIn }) 
 
         <div className="uxn-footer__bottom">
           <span>© {new Date().getFullYear()} UXNest. All rights reserved.</span>
-          <span>AI-generated guidance is not a certified accessibility or compliance audit.</span>
+          <span>AI-powered guidance is not a certified accessibility or compliance audit.</span>
           <a href="/" onClick={(event) => follow(event, () => onNavigatePage("landing"))}>Back to home <ArrowRight size={13} aria-hidden="true" /></a>
         </div>
       </div>
@@ -2257,7 +2257,7 @@ ${auditedPages.length ? `<section class="slide">
   <div class="kicker">Decision</div><h2>Final Verdict</h2><div class="rule"></div>
   <p style="font-size:13pt;line-height:1.6;max-width:220mm;margin-bottom:6mm">${esc(scorecard.verdict || "—")}</p>
   ${aiRecommendations ? `<div class="panel" style="max-width:230mm;flex:none"><div class="plabel" style="color:${C.gold}">WHERE TO INVEST NEXT</div><p style="font-size:10pt;line-height:1.5;color:${C.textDim}">${esc(aiRecommendations)}</p></div>` : ""}
-  <p class="disc">AI-generated analysis by UXNest. Not a certified accessibility audit, legal advice, or professional UX research. Validate critical findings with qualified professionals.</p>
+  <p class="disc">AI-powered analysis by UXNest. Not a certified accessibility audit, legal advice, or professional UX research. Validate critical findings with qualified professionals.</p>
   ${footer()}
 </section>
 </body></html>`;
@@ -2796,7 +2796,7 @@ function DeckSlides({ report, source, auditedPages = [], auditScreenshot = null,
           </div>
         )}
         <p style={{ position: "absolute", bottom: "16mm", left: "16mm", right: "16mm", fontSize: "7.5pt", color: C.muted, lineHeight: 1.4 }}>
-          AI-generated analysis by UXNest. Not a certified accessibility audit, legal advice, or professional UX research. Validate critical findings with qualified professionals.
+          AI-powered analysis by UXNest. Not a certified accessibility audit, legal advice, or professional UX research. Validate critical findings with qualified professionals.
         </p>
         <SlideFooter n={next()} total={TOTAL} sourceLabel={sourceLabel} theme={T} />
       </div>
@@ -2945,25 +2945,25 @@ function HistoryPanel({ entries, onOpen, onClose, loading }) {
 /* ----------------------------------------------------------------------- */
 const FEATURES = [
   { icon: Globe, img: "/images/feature-url.jpg", title: "URL Crawl & Review", desc: "Enter a URL and UXNest explores the top pages for a site-wide audit." },
-  { icon: FileText, img: "/images/feature-reports.jpg", title: "Structured UX & SEO Reports", desc: "Evidence-based findings across seven areas, including website SEO where verifiable." },
-  { icon: Lightbulb, img: "/images/feature-ai.jpg", title: "AI Recommendations", desc: "Prioritized, actionable recommendations ranked by impact." },
+  { icon: FileText, img: "/images/feature-reports.jpg", title: "AI-Powered UX & SEO Reports", desc: "Evidence-based findings across seven areas, including website SEO where verifiable." },
+  { icon: Lightbulb, img: "/images/feature-ai.jpg", title: "AI-Powered Recommendations", desc: "Prioritized, actionable recommendations ranked by impact." },
   { icon: Download, img: "/images/feature-deck.jpg", title: "Shareable Reports", desc: "Export a searchable PDF presentation with optional visual-evidence pages." },
 ];
 
 const DIMENSIONS = [
-  { icon: NavIcon, img: "/images/dim-usability.jpg", title: "Usability & Navigation", desc: "Navigation, discoverability, user control, task flows and error prevention." },
+  { icon: NavIcon, img: "/images/dim-usability.jpg", title: "Heuristic Evaluation", desc: "Evaluation guided by Nielsen’s 10 usability heuristics, including navigation, user control and error prevention." },
   { icon: Palette, img: "/images/dim-visualdesign.jpg", title: "Visual Design", desc: "Hierarchy, spacing, layout, typography, color and visual consistency." },
-  { icon: A11yIcon, img: "/images/dim-accessibility.jpg", title: "Accessibility", desc: "Evidence-based readability, contrast, touch-target and inclusive-design concerns." },
+  { icon: A11yIcon, img: "/images/dim-accessibility.jpg", title: "Accessibility Assessment", desc: "WCAG-informed checks for readability, contrast, touch targets and inclusive-design concerns." },
   { icon: Search, img: null, title: "SEO & Search Visibility", desc: "For websites: metadata, headings, crawl signals and keyword alignment when verifiable." },
   { icon: ShieldCheck, img: "/images/dim-trust.jpg", title: "Trust & Credibility", desc: "Transparency, confidence, security cues and professional presentation." },
   { icon: TrendingUp, img: "/images/dim-conversion.jpg", title: "Conversion Optimization", desc: "Calls to action, forms, user motivation, decision friction and persuasion." },
-  { icon: Brain, img: "/images/dim-cognitive.jpg", title: "Cognitive Load", desc: "Information density, clarity, mental effort and decision fatigue." },
+  { icon: Brain, img: "/images/dim-cognitive.jpg", title: "Cognitive Load Analysis", desc: "Information density, clarity, mental effort and decision fatigue." },
 ];
 
 const REPORT_DELIVERABLES = [
   { icon: Gauge, title: "Executive Summary & UX Score", desc: "Overall assessment, strengths, concerns and a clear verdict." },
   { icon: FileText, title: "Evidence-Based Findings", desc: "Severity-ranked observations and specific recommendations, grounded in available evidence." },
-  { icon: Lightbulb, title: "AI Recommendations", desc: "Design-lead perspective with prioritized, actionable improvements." },
+  { icon: Lightbulb, title: "AI-Powered Recommendations", desc: "Design-lead perspective with prioritized, actionable improvements." },
   { icon: Trophy, title: "Top 10 Improvements", desc: "Ranked fixes with expected user and business benefits." },
   { icon: Zap, title: "Quick Wins & Strategy", desc: "Short-term fixes and a longer-term improvement roadmap." },
   { icon: Download, title: "Scorecard & Shareable Reports", desc: "Five scored UX categories, evidence limits, and a presentation PDF." },
@@ -2972,7 +2972,7 @@ const REPORT_DELIVERABLES = [
 const STEPS = [
   { n: "01", title: "Enter Website URL", desc: "Enter a public website URL to analyze." },
   { n: "02", title: "Sign In & Confirm", desc: "Sign in or create a free account and accept the audit disclaimer." },
-  { n: "03", title: "AI Analyzes", desc: "The engine performs a deep multi-framework UX audit." },
+  { n: "03", title: "AI Analyzes", desc: "Nest Audit applies heuristic evaluation and other UX frameworks to available website evidence." },
   { n: "04", title: "Get Your Report", desc: "View the report online and export the slide deck." },
 ];
 
@@ -3007,8 +3007,8 @@ function LandingPage({ onStart, onOpenLegal, isLoggedIn, auditError, auditsUsed,
             Get 3 free website audits every month.
           </h1>
           <p style={{ color: "#C7E4D8", fontSize: "clamp(15px, 2.3vw, 17px)", lineHeight: 1.7, margin: "0 auto 25px", maxWidth: 640 }}>
-            Uncover usability friction, design issues, accessibility concerns, conversion opportunities, and SEO signals when verifiable.
-            Nest Audit turns evidence into prioritized recommendations and shareable reports.
+            AI-powered UX evaluation for public websites, combining heuristic evaluation, visual design, accessibility, conversion and SEO analysis.
+            Nest Audit turns available evidence into prioritized recommendations and shareable AI-powered UX reports.
           </p>
           <form onSubmit={(e) => { e.preventDefault(); if (homeUrl.trim()) onStart(homeUrl.trim()); }} style={{ display: "flex", flexWrap: "wrap", gap: 10, maxWidth: 620, margin: "0 auto", padding: 8, background: "#FFFFFF", borderRadius: 16 }}>
             <input id="uxnest-home-url" aria-label="Website URL" required value={homeUrl} onChange={(e) => setHomeUrl(e.target.value)} placeholder="Enter your website URL" inputMode="url" autoComplete="url" style={{ flex: "1 1 230px", minWidth: 0, border: "1px solid #B7D8C9", borderRadius: 10, padding: "14px 12px", fontSize: 16, color: "#143D30", background: "#F4FAF6" }} />
@@ -3022,7 +3022,7 @@ function LandingPage({ onStart, onOpenLegal, isLoggedIn, auditError, auditsUsed,
             No credit card required · No subscription · Free during beta
           </p>
           <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 10, marginTop: 25 }}>
-            {["Website UX", "SEO insights", "PDF reports"].map((item) => (
+            {["Heuristic evaluation", "SEO insights", "PDF reports"].map((item) => (
               <span key={item} style={{ background: "rgba(255,255,255,.065)", border: "1px solid rgba(181,235,211,.2)", borderRadius: 999, padding: "8px 13px", color: "#D7EEE4", fontSize: 12, fontWeight: 700, display: "inline-flex", alignItems: "center", gap: 6 }}>
                 <Check size={13} color="#7BE9AD" /> {item}
               </span>
