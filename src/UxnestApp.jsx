@@ -1770,6 +1770,10 @@ function LoadingScreen({ thumbs, progress, onCancel }) {
         <span style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 11, fontWeight: 750, color: "#0C8A63" }}>{pct}%</span>
       </div>
 
+      <div style={{ fontSize: 12, lineHeight: 1.5, color: C.muted, marginBottom: 16, textAlign: "center" }}>
+        Please keep this browser tab open and active until your audit is complete. Switching apps or closing the browser may interrupt the analysis.
+      </div>
+
       {/* Step checklist */}
       <div style={{ background: C.surface, border: `1px solid ${C.border}`, borderRadius: 14, padding: "12px 8px", textAlign: "left", marginBottom: 10 }}>
         {AUDIT_STEPS.map((step, i) => (
@@ -3405,6 +3409,12 @@ export default function UxnestApp() {
   const [urlInput, setUrlInput] = useState("");
   const [targetKeywords, setTargetKeywords] = useState("");
   const [analyzing, setAnalyzing] = useState(false);
+  useEffect(() => {
+    if (!analyzing) return;
+    const warn = (event) => { event.preventDefault(); event.returnValue = ""; };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [analyzing]);
   const [report, setReport] = useState(null);
   const [rawReport, setRawReport] = useState("");
   const [source, setSource] = useState({ mode: "files", url: "" });
