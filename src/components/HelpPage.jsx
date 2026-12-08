@@ -18,22 +18,7 @@ const buttonStyle = {
   background: "#0F8069", color: "#fff", fontSize: 13,
   fontWeight: 750, cursor: "pointer",
 };
-function paymentLabel(p) {
-  const amount = new Intl.NumberFormat("en-US", {
-    style: "currency", currency: (p.currency || "USD").toUpperCase(),
-  }).format(Number(p.amount_cents || 0) / 100);
-  return `${new Date(p.created_at).toLocaleDateString()} · ${amount} · ${p.quantity} audit credit${p.quantity === 1 ? "" : "s"}`;
-}
-
 export default function HelpPage({ getToken, user, onLogin, onClose }) {
-  const [refundSectionOpen, setRefundSectionOpen] = useState(false);
-  const [history, setHistory] = useState(null);
-  const [historyLoading, setHistoryLoading] = useState(false);
-  const [refundError, setRefundError] = useState("");
-  const [refundSuccess, setRefundSuccess] = useState("");
-  const [selectedPurchaseId, setSelectedPurchaseId] = useState("");
-  const [reason, setReason] = useState("");
-  const [requestLoading, setRequestLoading] = useState(false);
   const [supportEmail, setSupportEmail] = useState(user?.email || "");
   const [supportMessage, setSupportMessage] = useState("");
   const [supportLoading, setSupportLoading] = useState(false);
@@ -41,64 +26,6 @@ export default function HelpPage({ getToken, user, onLogin, onClose }) {
   const [supportError, setSupportError] = useState("");
 
   useEffect(() => { if (user?.email) setSupportEmail(user.email); }, [user?.email]);
-
-  async function billingCall(action, extra = {}) {
-    const response = await fetch("/api/billing", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ token: getToken(), action, ...extra }),
-    });
-    const result = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(result.error || "Unable to process your request.");
-    return result;
-  }
-
-  async function loadHistory() {
-    if (!user) return;
-    setHistoryLoading(true);
-    setRefundError("");
-    try {
-      const result = await billingCall("history");
-      setHistory(result);
-    } catch (error) {
-      setRefundError(error.message || "Unable to load purchases.");
-    } finally {
-      setHistoryLoading(false);
-    }
-  }
-
-  useEffect(() => {
-    if (refundSectionOpen && user) loadHistory();
-    // Loading is intentionally tied to the section opening and account changes.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [refundSectionOpen, user?.id]);
-
-  const requestablePurchases = (history?.purchases || []).filter((p) =>
-    (!p.refund_status || p.refund_status === "none") &&
-    !(history?.refunds || []).some((r) => r.purchase_id === p.id)
-  );
-
-  async function submitRefund(event) {
-    event.preventDefault();
-    if (requestLoading || !selectedPurchaseId || reason.trim().length < 5) return;
-    setRequestLoading(true);
-    setRefundError("");
-    setRefundSuccess("");
-    try {
-      await billingCall("request_refund", {
-        purchaseId: selectedPurchaseId,
-        reason: reason.trim(),
-      });
-      setRefundSuccess("Your request has been submitted for review. No refund has been issued yet.");
-      setSelectedPurchaseId("");
-      setReason("");
-      await loadHistory();
-    } catch (error) {
-      setRefundError(error.message || "Unable to submit the refund request.");
-    } finally {
-      setRequestLoading(false);
-    }
-  }
 
   async function submitSupport(event) {
     event.preventDefault();
@@ -141,7 +68,7 @@ export default function HelpPage({ getToken, user, onLogin, onClose }) {
       <div style={{ ...cardStyle, background: COLORS.tint }}>
         <h2 style={{ fontSize: 17, fontWeight: 800, margin: "0 0 8px" }}>How can we help?</h2>
         <p style={{ color: COLORS.muted, lineHeight: 1.65, fontSize: 13, margin: 0 }}>
-          Get assistance with audit results, account access, billing issues or other questions.
+          Get assistance with audit results, account access, audit credits or other questions.
           You can also use the support chat in the bottom-right corner.
         </p>
         <p style={{ margin: "12px 0 0", fontSize: 13, fontWeight: 750, lineHeight: 1.6 }}>
@@ -153,11 +80,11 @@ export default function HelpPage({ getToken, user, onLogin, onClose }) {
         <h2 style={{ margin: "0 0 12px", fontSize: 16 }}>Frequently asked questions</h2>
         <details style={{ borderBottom: "1px solid " + COLORS.border, padding: "9px 0" }}>
           <summary style={{ cursor: "pointer", fontWeight: 650, fontSize: 14 }}>Why couldn't UXNest audit my website?</summary>
-          <p style={{ color: COLORS.muted, lineHeight: 1.6, fontSize: 13 }}>Some websites block automated access. You can audit screenshots or a public page instead. An inaccessible website does not automatically mean it has a UX problem.</p>
+          <p style={{ color: COLORS.muted, lineHeight: 1.6, fontSize: 13 }}>Some websites block automated access. Try another publicly accessible page instead. An inaccessible website does not automatically mean it has a UX problem.</p>
         </details>
         <details style={{ borderBottom: "1px solid " + COLORS.border, padding: "9px 0" }}>
-          <summary style={{ cursor: "pointer", fontWeight: 650, fontSize: 14 }}>My payment succeeded, but credits are missing</summary>
-          <p style={{ color: COLORS.muted, lineHeight: 1.6, fontSize: 13 }}>Sign in to the same account used at checkout, check Billing & Purchases, and share your purchase reference with support. Please don't submit card numbers.</p>
+          <summary style={{ cursor: "pointer", fontWeight: 650, fontSize: 14 }}>How many free audits do I get?</summary>
+          <p style={{ color: COLORS.muted, lineHeight: 1.6, fontSize: 13 }}>Each account receives three free completed audits per calendar month (UTC). Contact support if your balance looks incorrect.</p>
         </details>
         <details style={{ padding: "9px 0" }}>
           <summary style={{ cursor: "pointer", fontWeight: 650, fontSize: 14 }}>Can I access or delete my account data?</summary>
@@ -183,66 +110,6 @@ export default function HelpPage({ getToken, user, onLogin, onClose }) {
         </form>
       </div>
 
-      <div style={cardStyle}>
-        <h2 style={{ margin: "0 0 8px", fontSize: 16 }}>Billing questions & refunds</h2>
-        <p style={{ fontSize: 13, color: COLORS.muted, lineHeight: 1.65 }}>
-          Purchased audit credits are subject to the <a href="/#legal-refunds" style={{ color: COLORS.green, fontWeight: 650 }}>Refund Policy</a>, including the standard request window and exceptions for service problems or legal rights. Creem processes refunds after review.
-        </p>
-        <details onToggle={(event) => setRefundSectionOpen(event.currentTarget.open)}
-          style={{ border: "1px solid " + COLORS.border, borderRadius: 12, padding: "13px 15px", background: COLORS.tint }}>
-          <summary style={{ cursor: "pointer", fontWeight: 750, fontSize: 14 }}>Refund requests and status</summary>
-          <div style={{ marginTop: 15, fontSize: 13 }}>
-            {!user ? (
-              <div>
-                <p style={{ color: COLORS.muted }}>Sign in to review refund requests or submit a request related to your purchases.</p>
-                <button type="button" style={buttonStyle} onClick={onLogin}>Log in to continue</button>
-              </div>
-            ) : (
-              <>
-                {historyLoading && <p role="status">Loading purchase records…</p>}
-                {refundError && <p role="alert" style={{ color: "#A42632" }}>{refundError}</p>}
-                {refundSuccess && <p role="status" style={{ color: COLORS.green }}>{refundSuccess}</p>}
-                {history && (
-                  <>
-                    {(history.refunds || []).length > 0 && (
-                      <div style={{ marginBottom: 18 }}>
-                        <strong style={{ display: "block", marginBottom: 8 }}>Existing requests</strong>
-                        {history.refunds.map((r) => (
-                          <div key={r.id} style={{ marginBottom: 8, borderBottom: "1px solid " + COLORS.border, paddingBottom: 8, color: COLORS.muted }}>
-                            {new Date(r.created_at).toLocaleDateString()} · <strong>{r.status}</strong>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                    {requestablePurchases.length ? (
-                      <form onSubmit={submitRefund} style={{ display: "grid", gap: 12 }}>
-                        <p style={{ lineHeight: 1.5, color: COLORS.muted, margin: 0 }}>Select the purchase you need help with. Your request will be reviewed before any refund is processed.</p>
-                        <label style={{ display: "grid", gap: 5, fontWeight: 650 }}>
-                          Purchase
-                          <select required value={selectedPurchaseId} onChange={(e) => setSelectedPurchaseId(e.target.value)} style={fieldStyle}>
-                            <option value="">Choose a purchase</option>
-                            {requestablePurchases.map((p) => <option value={p.id} key={p.id}>{paymentLabel(p)}</option>)}
-                          </select>
-                        </label>
-                        <label style={{ display: "grid", gap: 5, fontWeight: 650 }}>
-                          Reason for your request
-                          <textarea required minLength={5} maxLength={1000} rows={3} value={reason} onChange={(e) => setReason(e.target.value)} style={{ ...fieldStyle, resize: "vertical" }} placeholder="Describe the payment or service issue…" />
-                        </label>
-                        <div>
-                          <button type="submit" disabled={requestLoading || !selectedPurchaseId || reason.trim().length < 5} style={{ ...buttonStyle, opacity: requestLoading ? 0.6 : 1 }}>
-                            {requestLoading ? "Submitting…" : "Submit refund request"}
-                          </button>
-                        </div>
-                        <small style={{ color: COLORS.muted, lineHeight: 1.6 }}>A request does not automatically approve or issue a refund. For exceptions or missing purchases, use the contact form above.</small>
-                      </form>
-                    ) : <p style={{ color: COLORS.muted }}>No purchases are currently available for a new refund request. For billing questions, use the contact form above.</p>}
-                  </>
-                )}
-              </>
-            )}
-          </div>
-        </details>
-      </div>
     </section>
   );
 }
