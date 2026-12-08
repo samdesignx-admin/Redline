@@ -1,6 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import AdminPage from "./AdminPage.jsx";
-import BillingPanel from "./components/BillingPanel.jsx";
 import HelpPage from "./components/HelpPage.jsx";
 import BrandLogo from "./components/BrandLogo.jsx";
 import SupportChat from "./SupportChat.jsx";
@@ -1228,7 +1227,7 @@ function LegalContactForm({ pageKey }) {
         </label>
         <label style={{ display: "grid", gap: 5, color: C.text, fontSize: 13, fontWeight: 650 }}>
           Your request
-          <textarea required minLength={5} maxLength={3000} rows={4} value={message} onChange={event => setMessage(event.target.value)} placeholder="Please describe your question, refund issue or data request..." style={{ ...inputStyle, fontSize: 14, minHeight: 100, resize: "vertical", background: "#fff" }} />
+          <textarea required minLength={5} maxLength={3000} rows={4} value={message} onChange={event => setMessage(event.target.value)} placeholder="Please describe your question, audit issue or data request..." style={{ ...inputStyle, fontSize: 14, minHeight: 100, resize: "vertical", background: "#fff" }} />
         </label>
         <button type="submit" disabled={sending || message.trim().length < 5} style={{ background: C.now, color: C.dark, border: "none", borderRadius: 12, padding: "12px 18px", fontWeight: 800, cursor: "pointer", opacity: sending ? 0.7 : 1 }}>
           {sending ? "Sending..." : "Send request to UXNest"}
@@ -1293,7 +1292,7 @@ function Footer({ onOpenLegal, onNavigatePage, onNavigateSection, isLoggedIn }) 
     { title: "Early Access", key: "early-access" },
     { title: "Future Tools (Coming Soon)", key: "coming-soon" },
   ];
-  const legalLinks = ["terms", "privacy", "refunds", "disclaimer"];
+  const legalLinks = ["terms", "privacy", "disclaimer"];
   const follow = (event, action) => {
     if (event.defaultPrevented || event.button !== 0 ||
         event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -1317,7 +1316,7 @@ function Footer({ onOpenLegal, onNavigatePage, onNavigateSection, isLoggedIn }) 
             <p className="uxn-footer__tagline">AI-Powered UX Intelligence</p>
             <p className="uxn-footer__description">
               Insightful audits and practical recommendations for better digital experiences.
-              Start with a website URL or your own design screenshots.
+              Start with a public website URL.
             </p>
             <a className="uxn-footer__email" href="mailto:support@uxnest.ai?subject=UXNest%20Inquiry">
               <Mail size={16} aria-hidden="true" /> support@uxnest.ai
@@ -2971,8 +2970,8 @@ const REPORT_DELIVERABLES = [
 ];
 
 const STEPS = [
-  { n: "01", title: "Accept Terms", desc: "Review and accept our disclaimer before submitting." },
-  { n: "02", title: "Enter Website URL", desc: "Enter a public website URL to analyze." },
+  { n: "01", title: "Enter Website URL", desc: "Enter a public website URL to analyze." },
+  { n: "02", title: "Sign In & Confirm", desc: "Sign in or create a free account and accept the audit disclaimer." },
   { n: "03", title: "AI Analyzes", desc: "The engine performs a deep multi-framework UX audit." },
   { n: "04", title: "Get Your Report", desc: "View the report online and export the slide deck." },
 ];
@@ -3012,7 +3011,7 @@ function LandingPage({ onStart, onOpenLegal, isLoggedIn, auditError, auditsUsed,
             Nest Audit turns evidence into prioritized recommendations and shareable reports.
           </p>
           <form onSubmit={(e) => { e.preventDefault(); if (homeUrl.trim()) onStart(homeUrl.trim()); }} style={{ display: "flex", flexWrap: "wrap", gap: 10, maxWidth: 620, margin: "0 auto", padding: 8, background: "#FFFFFF", borderRadius: 16 }}>
-            <input id="uxnest-home-url" aria-label="Website URL" required value={homeUrl} onChange={(e) => setHomeUrl(e.target.value)} placeholder="Enter your website URL" inputMode="url" autoComplete="url" style={{ flex: "1 1 230px", minWidth: 0, border: "none", borderRadius: 10, padding: "14px 12px", fontSize: 16, color: "#143D30", background: "#F4FAF6" }} />
+            <input id="uxnest-home-url" aria-label="Website URL" required value={homeUrl} onChange={(e) => setHomeUrl(e.target.value)} placeholder="Enter your website URL" inputMode="url" autoComplete="url" style={{ flex: "1 1 230px", minWidth: 0, border: "1px solid #B7D8C9", borderRadius: 10, padding: "14px 12px", fontSize: 16, color: "#143D30", background: "#F4FAF6" }} />
             <button type="submit" style={{ flex: "1 0 auto", background: "#118B62", color: "#FFFFFF", border: "none", borderRadius: 10, padding: "14px 20px", fontSize: 15, fontWeight: 800, cursor: "pointer" }}>Start free audit <ArrowRight size={16} style={{verticalAlign:"middle"}} /></button>
           </form>
           {sampleReady && <a href="#sample-report" onClick={e=>{e.preventDefault();document.getElementById("sample-report")?.scrollIntoView({behavior:"smooth",block:"start"});}} style={{display:"inline-flex",alignItems:"center",gap:7,color:"#B9F5D4",fontSize:14,fontWeight:700,marginTop:12,textDecoration:"underline",textUnderlineOffset:4}}><FileText size={16}/> Download sample report (PDF)</a>}
@@ -3157,8 +3156,7 @@ function LandingPage({ onStart, onOpenLegal, isLoggedIn, auditError, auditsUsed,
         <SectionKicker>EARLY ACCESS</SectionKicker>
         <h2 id="uxnest-early-access-title" style={h2}>Be one of the first design teams on UXNest</h2>
         <p style={{ color: C.textDim, fontSize: 14, maxWidth: 530, margin: "0 auto 18px", lineHeight: 1.65 }}>
-          UXNest is new — we don't have a wall of testimonials yet, and we won't invent one.
-          Run an audit, tell us what's sharp and what's off, and help shape the tool.
+          Try Nest Audit and share your feedback to help shape the future of UXNest.
         </p>
         <div style={{ maxWidth: 510, margin: "0 auto", background: "#EDF9F3", border: "1px solid #B7E5D0", borderRadius: 16, padding: "19px 18px" }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, color: "#0C7957", fontSize: 13, fontWeight: 800, marginBottom: 7 }}>
@@ -3178,7 +3176,7 @@ function LandingPage({ onStart, onOpenLegal, isLoggedIn, auditError, auditsUsed,
       <div id="coming-soon" style={{ ...sect, scrollMarginTop: 96 }}>
         <SectionKicker>COMING SOON</SectionKicker>
         <h2 style={h2}>The Full Nest Toolkit</h2>
-        <p style={{ color: C.muted, fontSize: 14, maxWidth: 500, margin: "0 auto 26px" }}>Beyond audits, five product suites are in development to cover every UX challenge.</p>
+        <p style={{ color: C.muted, fontSize: 14, maxWidth: 500, margin: "0 auto 26px" }}>Explore planned research, design, strategy, testing and writing tools. These are not available in the current beta.</p>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))", gap: 14, textAlign: "left" }}>
           {SUITES.map((su) => { const Icon = su.icon; return (
             <div key={su.title} style={{ background: C.surface, border: `1px solid ${C.border}`, borderRadius: 12, padding: 16 }}>
@@ -4929,15 +4927,7 @@ Use BLOCKED if the screenshot is an Access Denied, permission denied, WAF, bot-d
       <main style={{ maxWidth: 720, margin: "0 auto" }}>
         {legalPage ? (
           <LegalPage pageKey={legalPage} onBack={() => setLegalPage(null)} onOpenLegal={setLegalPage} />
-        ) : page === "billing" ? (
-          user
-            ? <BillingPanel getToken={getToken} onClose={() => setPage("landing")} />
-            : <section style={{ background: C.surface, borderRadius: 16, border: `1px solid ${C.border}`, padding: 24, textAlign: "center" }}>
-                <h1 style={{ fontSize: 21, color: C.text }}>Billing & Purchases</h1>
-                <p style={{ fontSize: 14, color: C.muted }}>Log in to view your account's payment history.</p>
-                <button onClick={() => requireLogin("billing")} style={{ background: C.now, border: "none", borderRadius: 9, padding: "11px 20px", fontWeight: 750, cursor: "pointer" }}>Log in</button>
-              </section>
-        ) : page === "help" ? (
+        ) : page === "billing" || page === "help" ? (
           <HelpPage getToken={getToken} user={user} onLogin={() => requireLogin("billing")} onClose={() => setPage("landing")} />
         ) : (page === "landing" || (page === "audit" && !report)) && !analyzing ? (
           <LandingPage auditTitle={auditTitle} setAuditTitle={setAuditTitle} targetKeywords={targetKeywords} setTargetKeywords={setTargetKeywords} onStart={(value) => { setMode("url"); setReport(null); setError(null); if (typeof value === "string") { onRunUrl(value); } else { document.getElementById("uxnest-hero-title")?.scrollIntoView({behavior:"smooth"}); } }} onOpenLegal={setLegalPage} isLoggedIn={!!user} auditError={error} auditsUsed={auditsUsed} paidAudits={user?.email?.toLowerCase() === "samdesignx@gmail.com" ? paidAudits : 0} />
