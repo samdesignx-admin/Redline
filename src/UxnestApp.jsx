@@ -1739,7 +1739,7 @@ function LoadingScreen({ thumbs, progress, onCancel }) {
       <div className="uxn-report-loading__intro">
         <div className="uxn-report-loading__eyebrow">THE NEST IS AT WORK</div>
         <h2>Your insights are taking flight</h2>
-        <p>Our little bird is gathering the details for your UX report.</p>
+        <p>Our AI-powered engine is evaluating your website and preparing actionable UX insights.</p>
       </div>
       {thumbs.length > 0 && (
         <div style={{ position: "relative", display: "flex", justifyContent: "center", gap: 8, marginBottom: 20, overflow: "hidden", padding: "2px 0" }}>
